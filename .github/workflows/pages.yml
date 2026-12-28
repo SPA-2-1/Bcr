@@ -1,0 +1,49 @@
+name: Deploy Baccarat AI PRO to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "baccarat_ai_pwa.zip"
+      - ".github/workflows/pages.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Extract app
+        run: |
+          mkdir -p site
+          unzip -o baccarat_ai_pwa.zip -d site
+          test -f site/index.html
+          test -f site/manifest.webmanifest
+          test -f site/sw.js
+          touch site/.nojekyll
+
+      - name: Configure Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
