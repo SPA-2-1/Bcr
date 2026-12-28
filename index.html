@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <meta name="theme-color" content="#090912">
-<title>BACCARAT AI PRO 5.5</title>
+<title>BACCARAT AI PRO 5.6</title>
 <style>
 :root{--bg:#090912;--panel:#121321;--panel2:#191a2c;--line:#292b43;--text:#f4f4fb;--muted:#9698b3;--purple:#9a6cff;--pink:#ec69c7;--blue:#38a9ff;--red:#ff5368;--gold:#f4c45e;--green:#52d6a1}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 80% -10%,#292044 0,transparent 34%),var(--bg);color:var(--text);font:14px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
@@ -46,16 +46,8 @@ padding:14px;border-radius:17px;background:#171326;color:#fff;border:1px solid #
 
 </head>
 <body>
-<div id="startGate" style="position:fixed;inset:0;z-index:9999;background:radial-gradient(circle at 50% 20%,#34205f,#090a13 65%);display:grid;place-items:center;padding:22px;text-align:center">
- <div style="width:min(100%,440px);border:1px solid #ffffff22;background:#10111feF;border-radius:22px;padding:28px;box-shadow:0 20px 80px #0009">
-  <div style="font-size:42px;margin-bottom:8px">♠</div><h1 style="margin:0 0 8px;color:#fff">BACCARAT AI PRO 5.5</h1>
-  <p style="color:#b9b7ca;line-height:1.6">Mở bàn F168, nhập hoặc quét ảnh lịch sử và xem thống kê từng bàn.</p>
-  <button class="btn primary" style="width:100%;padding:15px;font-size:16px" onclick="startTool()">▶ BẮT ĐẦU</button>
-  <p style="font-size:11px;color:#9291a6;margin:14px 0 0">Chỉ phân tích dữ liệu lịch sử. Không có khả năng biết trước kết quả ván tiếp theo.</p>
- </div>
-</div>
 <div class="app">
-<header class="top"><div class="brand"><div class="logo">♠</div><div><h1>BACCARAT AI PRO 5.5</h1><small>STATISTICS • ROADMAP • SESSION</small></div></div><div class="status" id="analysisStatus">● SẴN SÀNG • PHÂN TÍCH TỰ ĐỘNG</div></header>
+<header class="top"><div class="brand"><div class="logo">♠</div><div><h1>BACCARAT AI PRO 5.6</h1><small>STATISTICS • ROADMAP • SESSION</small></div></div><div class="status" id="analysisStatus">● SẴN SÀNG • PHÂN TÍCH TỰ ĐỘNG</div></header>
 <nav class="tabs">
 <button class="tab active" data-view="dashboard">Tổng quan</button><button class="tab" data-view="scanner">Scanner</button><button class="tab" data-view="roads">Bảng cầu</button><button class="tab" data-view="sessions">Phiên chơi</button><button class="tab" data-view="longhu">🐉 Long Hổ</button><button class="tab" data-view="alltables">📋 Tất cả bàn</button>
 </nav>
@@ -196,46 +188,30 @@ function save(){
  catch(e){alert('Không thể lưu dữ liệu. Bộ nhớ trình duyệt có thể đã đầy. Hãy xuất JSON để sao lưu.');return false}
 }
 function cur(){const s=db.sessions[db.active];if(!s.type)s.type='baccarat';if(!Array.isArray(s.lhData))s.lhData=[];return s}
-function add(v){cur().data.push(v);save();render()}
+function add(v){cur().data.push(v);if(Array.isArray(window.tenWindow)&&window.tenWindow.length===10){window.tenWindow.push(v);window.tenWindow=window.tenWindow.slice(-10)}save();render()}
 function undo(){cur().data.pop();save();render()}
 function clearRound(){if(confirm('Xóa toàn bộ kết quả trong phiên này?')){cur().data=[];save();render()}}
 function pct(n,total){return total?(n/total*100).toFixed(1)+'%':'0%'}
 function tenTokens(raw){return raw.toUpperCase().trim().split(/[^A-Z]+/).filter(Boolean)}
 function loadTen(){
- const raw=document.getElementById('tenInput').value,tokens=tenTokens(raw),box=document.getElementById('tenResult');
- if(tokens.length!==10||tokens.some(x=>!['B','P','T'].includes(x))){box.innerHTML='<strong>Cần đúng 10 kết quả.</strong><p>Chỉ dùng B, P, T. Ví dụ: B P B B T P B P B B</p>';return}
- window.tenWindow=tokens.slice();\n const h=cur().data;if(h.length<10||h.slice(-10).join('')!==tokens.join('')){cur().data.push(...tokens);save();render()}\n renderTen();
+ const tokens=tenTokens(document.getElementById('tenInput').value),box=document.getElementById('tenResult');
+ if(tokens.length!==10||tokens.some(x=>!['B','P','T'].includes(x))){box.innerHTML='<strong>Cần đúng 10 kết quả.</strong><p>Chỉ dùng B, P, T.</p>';return}
+ window.tenWindow=tokens.slice();const h=cur().data;
+ if(h.length<10||h.slice(-10).join('')!==tokens.join('')){cur().data.push(...tokens);save();render()}
+ renderTen();
 }
 function resetTen(){window.tenWindow=[];document.getElementById('tenInput').value='';renderTen()}
-function pushTen(v){
- if(!Array.isArray(window.tenWindow)||window.tenWindow.length!==10){document.getElementById('tenResult').innerHTML='<strong>Hãy nạp đủ 10 kết quả trước.</strong>';return}
- window.tenWindow.push(v);window.tenWindow=window.tenWindow.slice(-10);cur().data.push(v);save();render();renderTen();
-}
+function pushTen(v){add(v)}
 function renderTen(){
- const w=Array.isArray(window.tenWindow)?window.tenWindow:[];
- const road=document.getElementById('tenRoad'),box=document.getElementById('tenResult');
- if(!road||!box)return;
- road.innerHTML=Array.from({length:10},(_,i)=>{const v=w[i];const label=v==='B'?'BANKER':v==='P'?'PLAYER':v==='T'?'TIE':'—';const color=v==='B'?'#df4545':v==='P'?'#287fd2':v==='T'?'#b58b36':'#48505b';return '<div style="min-width:0;text-align:center;border:1px solid #39414c;border-radius:8px;padding:7px 1px;background:#111821"><div style="margin:auto;width:23px;height:23px;border-radius:50%;border:2px solid '+color+';color:'+color+';display:grid;place-items:center;font-weight:800;font-size:12px">'+(v||'·')+'</div><small style="font-size:9px;color:#aab2bd">'+(i+1)+'</small></div>'}).join('');
- if(w.length!==10){box.innerHTML='<strong>Chưa đủ 10 kết quả.</strong><p>Đã có '+w.length+'/10. Nạp chuỗi 10 ván để bắt đầu.</p>';return}
- const hist=cur().data,after={B:0,P:0,T:0};let samples=0;
- for(let i=0;i+10<hist.length;i++){
-  let same=true;for(let j=0;j<10;j++){if(hist[i+j]!==w[j]){same=false;break}}
-  if(same&&after[hist[i+10]]!==undefined){after[hist[i+10]]++;samples++}
- }
- const n=hist.length,base={B:0,P:0,T:0};hist.forEach(v=>{if(base[v]!==undefined)base[v]++});
- let html='<strong>Cửa sổ hiện tại: '+w.join(' · ')+'</strong>';
- if(samples>=5){
-  const pct=x=>(x/samples*100).toFixed(1)+'%';
-  const ranked=Object.entries(after).sort((a,b)=>b[1]-a[1]);
-  html+='<p><b>Tần suất kết quả kế tiếp trong '+samples+' lần chuỗi 10 ván trùng lịch sử:</b></p>';
-  html+='<p>🔴 Banker: '+after.B+'/'+samples+' ('+pct(after.B)+')<br>🔵 Player: '+after.P+'/'+samples+' ('+pct(after.P)+')<br>🟡 Tie: '+after.T+'/'+samples+' ('+pct(after.T)+')</p>';
-  html+='<p>Mẫu đứng đầu theo dữ liệu cũ: <b>'+(ranked[0][1]===ranked[1][1]?'chưa phân biệt rõ':ranked[0][0]==='B'?'Banker':ranked[0][0]==='P'?'Player':'Tie')+'</b>.</p>';
- }else{
-  html+='<p><b>Chưa đủ mẫu tương đồng để tính xác suất có ý nghĩa.</b> Tìm thấy '+samples+' lần chuỗi 10 ván này xuất hiện trước đó (cần ít nhất 5 lần).</p>';
-  html+='<p>Lịch sử phiên có '+n+' ván. Tỷ lệ tổng thể chỉ để tham khảo: Banker '+pct(base.B,n)+' · Player '+pct(base.P,n)+' · Tie '+pct(base.T,n)+'. Không xem đây là xác suất riêng của ván kế tiếp.</p>';
- }
- html+='<p style="color:#f0c77a">Lưu ý: kết quả Baccarat có tính ngẫu nhiên. Tần suất quá khứ không đảm bảo dự đoán ván sau và không tạo lợi thế chắc chắn.</p>';
- box.innerHTML=html;
+ const w=Array.isArray(window.tenWindow)?window.tenWindow:[],road=document.getElementById('tenRoad'),box=document.getElementById('tenResult');if(!road||!box)return;
+ road.innerHTML=Array.from({length:10},(_,i)=>{const v=w[i],color=v==='B'?'#df4545':v==='P'?'#287fd2':v==='T'?'#b58b36':'#48505b';return '<div style="text-align:center;border:1px solid #39414c;border-radius:8px;padding:7px 1px;background:#111821"><div style="margin:auto;width:23px;height:23px;border-radius:50%;border:2px solid '+color+';color:'+color+';display:grid;place-items:center;font-weight:800">'+(v||'·')+'</div><small style="font-size:9px;color:#aab2bd">'+(i+1)+'</small></div>'}).join('');
+ if(w.length!==10){box.innerHTML='<strong>Chưa đủ 10 kết quả.</strong><p>Nhập đủ 10 ván để kích hoạt phân tích ván 11.</p>';return}
+ const hist=cur().data,labels={B:'Banker',P:'Player',T:'Tie'};let chosen=0,counts={B:0,P:0,T:0},matches=0;
+ for(let k=10;k>=3;k--){const pattern=w.slice(10-k).join(''),found={B:0,P:0,T:0};let n=0;for(let i=0;i+k<hist.length;i++){if(hist.slice(i,i+k).join('')===pattern){const next=hist[i+k];if(found[next]!==undefined){found[next]++;n++}}}if(n>=5){chosen=k;counts=found;matches=n;break}}
+ const base={B:0,P:0,T:0};hist.forEach(v=>{if(base[v]!==undefined)base[v]++});const source=chosen?counts:base,denom=chosen?matches:hist.length,pct=(x,n)=>n?(x/n*100).toFixed(1):'0.0';
+ const rank=Object.entries(source).sort((a,b)=>b[1]-a[1]),leader=rank[0][1]===rank[1][1]?'Chưa có cửa nổi trội':labels[rank[0][0]];
+ let html='<strong>Phân tích cho ván kế tiếp</strong><p>'+(chosen?'So khớp '+chosen+' kết quả cuối với '+matches+' mẫu lịch sử.':'Chưa có ít nhất 5 mẫu cầu trùng từ 3–10 kết quả; dùng tỷ lệ nền của '+hist.length+' ván đã nhập.')+'</p>';
+ html+='<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin:10px 0">'+['B','P','T'].map(k=>'<div style="padding:10px 4px;text-align:center;background:#171a28;border:1px solid #303449;border-radius:10px"><b style="color:'+(k==='B'?'#ff5368':k==='P'?'#38a9ff':'#f4c45e')+'">'+pct(source[k],denom)+'%</b><small style="display:block">'+labels[k]+'</small><small>'+source[k]+'/'+denom+'</small></div>').join('')+'</div><p>Xu hướng thống kê: <b>'+leader+'</b>.</p><p style="color:#f0c77a">Tần suất quá khứ không phải xác suất thật hay bảo đảm dự đoán. Dữ liệu ít có thể không đại diện cho ván kế tiếp.</p>';box.innerHTML=html;
 }
 function render(){
  const analysisStarted=performance.now();
@@ -258,6 +234,7 @@ function render(){
  let wn=document.getElementById('windowNote');if(wn)wn.textContent=`Đã có ${n} ván; các tỷ lệ trên chỉ mô tả mẫu lịch sử của phiên hiện tại. Mẫu nhỏ hoặc chuỗi ngắn không tạo lợi thế dự đoán.`;
 
  drawRoad('big');renderSessions();loadHistoryEditor();renderTableRanking();renderLH();
+ if(Array.isArray(window.tenWindow)&&window.tenWindow.length===10)renderTen();
  const elapsed=Math.round(performance.now()-analysisStarted);
  const status=document.getElementById('analysisStatus');
  if(status)status.textContent=`● ĐÃ PHÂN TÍCH • ${elapsed} ms`;
