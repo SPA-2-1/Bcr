@@ -97,6 +97,12 @@ padding:14px;border-radius:17px;background:#171326;color:#fff;border:1px solid #
 <div class="stat"><b class="b" id="countB">0</b><span>BANKER</span></div><div class="stat"><b class="p" id="countP">0</b><span>PLAYER</span></div><div class="stat"><b class="t" id="countT">0</b><span>TIE</span></div><div class="stat"><b id="total">0</b><span>TỔNG VÁN</span></div></div>
 <div class="barline"><i id="barB" style="width:0;background:var(--red)"></i><i id="barP" style="width:0;background:var(--blue)"></i><i id="barT" style="width:0;background:var(--gold)"></i></div><div class="sub" id="percentText">Chưa có dữ liệu</div></div>
 <div class="card span6"><div class="cardhead"><h2>NHẬP KẾT QUẢ NHANH</h2><span class="sub">Một chạm</span></div><div class="actions"><button class="pick pickB" onclick="add('B')">BANKER<small>Nhập B</small></button><button class="pick pickP" onclick="add('P')">PLAYER<small>Nhập P</small></button><button class="pick pickT" onclick="add('T')">TIE<small>Nhập T</small></button></div><div class="btnrow" style="margin-top:12px"><button class="btn" onclick="undo()">↶ Hoàn tác</button><button class="btn danger" onclick="clearRound()">Xóa phiên</button></div></div>
+<div class="card span12" id="fiveEstimator">
+<div class="cardhead"><h2>ƯỚC TÍNH TỪ 5 KẾT QUẢ GẦN NHẤT</h2><span class="sub">Phân tích mẫu đã nhập</span></div>
+<p class="notice">Nhập đúng thứ tự 5 ván mới nhất, từ cũ đến mới. Công cụ sẽ thống kê tỷ lệ trong 5 ván và tìm các chuỗi 5 ván giống hệt trong lịch sử phiên để đếm kết quả kế tiếp nếu có đủ mẫu. Đây không phải xác suất chắc chắn của ván tiếp theo.</p>
+<div class="btnrow"><input id="fiveInput" type="text" inputmode="text" autocomplete="off" maxlength="19" placeholder="Ví dụ: B P B B T" style="flex:1;min-width:190px"><button class="btn primary" type="button" onclick="estimateFive()">Phân tích 5 ván</button><button class="btn" type="button" onclick="document.getElementById('fiveInput').value='';document.getElementById('fiveResult').textContent='Chưa có kết quả phân tích.'">Xóa</button></div>
+<div id="fiveResult" class="insight" style="margin-top:10px"><strong>Chưa có kết quả phân tích.</strong><p>Quy ước: B = Banker, P = Player, T = Tie.</p></div>
+</div>
 <div class="card span6"><div class="cardhead"><h2>AI STATISTICS</h2><span class="sub">Dựa trên lịch sử nhập</span></div><div class="analysis"><div class="insight"><strong id="trend">Chưa đủ dữ liệu</strong><p>Xu hướng xuất hiện nhiều hơn trong phiên.</p></div><div class="insight"><strong id="streak">0 ván</strong><p>Chuỗi kết quả hiện tại, bỏ qua Tie.</p></div><div class="insight"><strong id="pattern">Chưa xác định</strong><p>Mẫu lặp gần đây, chỉ mang tính mô tả.</p></div><div class="insight"><strong id="confidence">—</strong><p>Độ tin cậy thống kê không phải xác suất thắng ván tới.</p></div></div></div>
 <div class="card span12"><div class="cardhead"><h2>PHÂN TÍCH THEO KHOẢNG</h2><span class="sub">Thống kê mô tả, không dự báo</span></div><div class="stats"><div class="stat"><b id="w20">—</b><span>20 VÁN GẦN NHẤT</span></div><div class="stat"><b id="w50">—</b><span>50 VÁN GẦN NHẤT</span></div><div class="stat"><b id="w100">—</b><span>100 VÁN GẦN NHẤT</span></div><div class="stat"><b id="switchRate">—</b><span>TỶ LỆ ĐỔI B/P</span></div></div><p class="notice" id="windowNote">Chưa có dữ liệu để phân tích.</p></div>
 <div class="card span12"><div class="cardhead"><h2>NHẬP NHIỀU KẾT QUẢ</h2><span class="sub">Dán chuỗi B P T</span></div><input id="bulkInput" placeholder="Ví dụ: B P P T B B P" style="width:100%"><div class="btnrow" style="margin-top:9px"><button class="btn primary" onclick="addBulk()">Thêm chuỗi</button><button class="btn" onclick="document.getElementById('bulkInput').value=''">Xóa ô nhập</button></div><p class="notice">Chỉ nhận các token độc lập B, P hoặc T; kiểm tra thứ tự trước khi thêm.</p></div>
@@ -191,6 +197,30 @@ function add(v){cur().data.push(v);save();render()}
 function undo(){cur().data.pop();save();render()}
 function clearRound(){if(confirm('Xóa toàn bộ kết quả trong phiên này?')){cur().data=[];save();render()}}
 function pct(n,total){return total?(n/total*100).toFixed(1)+'%':'0%'}
+function estimateFive(){
+ const field=document.getElementById('fiveInput'),box=document.getElementById('fiveResult');
+ const tokens=field.value.toUpperCase().trim().split(/[^A-Z]+/).filter(Boolean);
+ if(tokens.length!==5||tokens.some(x=>!['B','P','T'].includes(x))){
+  box.innerHTML='<strong>Vui lòng nhập đúng 5 kết quả.</strong><p>Ví dụ: B P B B T. Chỉ dùng B, P hoặc T.</p>';return;
+ }
+ const counts={B:0,P:0,T:0};tokens.forEach(x=>counts[x]++);
+ const total=5,fmt=x=>(x/total*100).toFixed(1)+'%';
+ const history=cur().data,match={B:0,P:0,T:0};let occurrences=0;
+ for(let i=0;i+5<history.length;i++){
+  let same=true;for(let j=0;j<5;j++){if(history[i+j]!==tokens[j]){same=false;break;}}
+  if(same){const next=history[i+5];if(match[next]!==undefined){match[next]++;occurrences++;}}
+ }
+ let html='<strong>Thống kê 5 ván vừa nhập</strong><p>Banker: '+counts.B+'/5 ('+fmt(counts.B)+') · Player: '+counts.P+'/5 ('+fmt(counts.P)+') · Tie: '+counts.T+'/5 ('+fmt(counts.T)+')</p>';
+ html+='<p>Chuỗi: '+tokens.join(' → ')+'</p>';
+ if(occurrences>=5){
+  const pct=x=>(x/occurrences*100).toFixed(1)+'%';
+  html+='<strong>Thống kê kết quả xuất hiện sau chuỗi giống hệt trong lịch sử</strong><p>Banker: '+match.B+'/'+occurrences+' ('+pct(match.B)+') · Player: '+match.P+'/'+occurrences+' ('+pct(match.P)+') · Tie: '+match.T+'/'+occurrences+' ('+pct(match.T)+')</p><p>Đã tìm thấy '+occurrences+' lần trùng chuỗi trong '+history.length+' ván đã lưu. Đây chỉ là tần suất thực nghiệm của mẫu cũ.</p>';
+ }else{
+  html+='<strong>Chưa đủ dữ liệu để ước tính theo chuỗi 5 ván</strong><p>Trong lịch sử phiên này chỉ tìm thấy '+occurrences+' lần trùng chuỗi (cần ít nhất 5 lần). Hãy nhập thêm lịch sử chính xác; không nên suy ra xác suất ván kế tiếp từ 5 kết quả đơn lẻ.</p>';
+ }
+ html+='<p style="color:#f0c77a">Lưu ý: Baccarat có tính ngẫu nhiên; chuỗi trước không bảo đảm hoặc làm thay đổi kết quả ván sau. Không dùng các tỷ lệ này như tín hiệu cược.</p>';
+ box.innerHTML=html;
+}
 function render(){
  const analysisStarted=performance.now();
  const a=cur().data, b=a.filter(x=>x==='B').length,p=a.filter(x=>x==='P').length,t=a.filter(x=>x==='T').length,n=a.length;
