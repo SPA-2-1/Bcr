@@ -5,6 +5,11 @@ on:
     branches: [main]
     paths:
       - "baccarat_ai_pwa.zip"
+      - "index.html"
+      - "manifest.webmanifest"
+      - "sw.js"
+      - "icon-192.png"
+      - "icon-512.png"
       - ".github/workflows/pages.yml"
   workflow_dispatch:
 
