@@ -97,11 +97,14 @@ padding:14px;border-radius:17px;background:#171326;color:#fff;border:1px solid #
 <div class="stat"><b class="b" id="countB">0</b><span>BANKER</span></div><div class="stat"><b class="p" id="countP">0</b><span>PLAYER</span></div><div class="stat"><b class="t" id="countT">0</b><span>TIE</span></div><div class="stat"><b id="total">0</b><span>TỔNG VÁN</span></div></div>
 <div class="barline"><i id="barB" style="width:0;background:var(--red)"></i><i id="barP" style="width:0;background:var(--blue)"></i><i id="barT" style="width:0;background:var(--gold)"></i></div><div class="sub" id="percentText">Chưa có dữ liệu</div></div>
 <div class="card span6"><div class="cardhead"><h2>NHẬP KẾT QUẢ NHANH</h2><span class="sub">Một chạm</span></div><div class="actions"><button class="pick pickB" onclick="add('B')">BANKER<small>Nhập B</small></button><button class="pick pickP" onclick="add('P')">PLAYER<small>Nhập P</small></button><button class="pick pickT" onclick="add('T')">TIE<small>Nhập T</small></button></div><div class="btnrow" style="margin-top:12px"><button class="btn" onclick="undo()">↶ Hoàn tác</button><button class="btn danger" onclick="clearRound()">Xóa phiên</button></div></div>
-<div class="card span12" id="fiveEstimator">
-<div class="cardhead"><h2>ƯỚC TÍNH TỪ 5 KẾT QUẢ GẦN NHẤT</h2><span class="sub">Phân tích mẫu đã nhập</span></div>
-<p class="notice">Nhập đúng thứ tự 5 ván mới nhất, từ cũ đến mới. Công cụ sẽ thống kê tỷ lệ trong 5 ván và tìm các chuỗi 5 ván giống hệt trong lịch sử phiên để đếm kết quả kế tiếp nếu có đủ mẫu. Đây không phải xác suất chắc chắn của ván tiếp theo.</p>
-<div class="btnrow"><input id="fiveInput" type="text" inputmode="text" autocomplete="off" maxlength="19" placeholder="Ví dụ: B P B B T" style="flex:1;min-width:190px"><button class="btn primary" type="button" onclick="estimateFive()">Phân tích 5 ván</button><button class="btn" type="button" onclick="document.getElementById('fiveInput').value='';document.getElementById('fiveResult').textContent='Chưa có kết quả phân tích.'">Xóa</button></div>
-<div id="fiveResult" class="insight" style="margin-top:10px"><strong>Chưa có kết quả phân tích.</strong><p>Quy ước: B = Banker, P = Player, T = Tie.</p></div>
+<div class="card span12" id="tenEstimator">
+<div class="cardhead"><h2>BACCARAT ROAD • PHÂN TÍCH 10 VÁN</h2><span class="sub">Cửa sổ trượt 10 kết quả</span></div>
+<p class="notice">Nhập 10 kết quả gần nhất theo thứ tự từ cũ đến mới. Sau đó mỗi lần nhập kết quả ván vừa mở, hệ thống dịch cửa sổ 10 ván và phân tích ván kế tiếp. B = Banker, P = Player, T = Tie.</p>
+<div class="btnrow"><input id="tenInput" type="text" inputmode="text" autocomplete="off" maxlength="39" placeholder="Ví dụ: B P B B T P B P B B" style="flex:1;min-width:190px"><button class="btn primary" type="button" onclick="loadTen()">Nạp 10 ván</button></div>
+<div class="btnrow" style="margin-top:10px"><button class="btn" type="button" onclick="pushTen('B')">+ Banker</button><button class="btn" type="button" onclick="pushTen('P')">+ Player</button><button class="btn" type="button" onclick="pushTen('T')">+ Tie</button><button class="btn danger" type="button" onclick="resetTen()">Đặt lại</button></div>
+<div class="sub" style="margin:12px 0 6px">10 kết quả đang dùng (cũ → mới)</div>
+<div id="tenRoad" style="display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:4px;overflow-x:auto"></div>
+<div id="tenResult" class="insight" style="margin-top:12px"><strong>Chưa đủ dữ liệu.</strong><p>Nhập đủ 10 kết quả để bắt đầu.</p></div>
 </div>
 <div class="card span6"><div class="cardhead"><h2>AI STATISTICS</h2><span class="sub">Dựa trên lịch sử nhập</span></div><div class="analysis"><div class="insight"><strong id="trend">Chưa đủ dữ liệu</strong><p>Xu hướng xuất hiện nhiều hơn trong phiên.</p></div><div class="insight"><strong id="streak">0 ván</strong><p>Chuỗi kết quả hiện tại, bỏ qua Tie.</p></div><div class="insight"><strong id="pattern">Chưa xác định</strong><p>Mẫu lặp gần đây, chỉ mang tính mô tả.</p></div><div class="insight"><strong id="confidence">—</strong><p>Độ tin cậy thống kê không phải xác suất thắng ván tới.</p></div></div></div>
 <div class="card span12"><div class="cardhead"><h2>PHÂN TÍCH THEO KHOẢNG</h2><span class="sub">Thống kê mô tả, không dự báo</span></div><div class="stats"><div class="stat"><b id="w20">—</b><span>20 VÁN GẦN NHẤT</span></div><div class="stat"><b id="w50">—</b><span>50 VÁN GẦN NHẤT</span></div><div class="stat"><b id="w100">—</b><span>100 VÁN GẦN NHẤT</span></div><div class="stat"><b id="switchRate">—</b><span>TỶ LỆ ĐỔI B/P</span></div></div><p class="notice" id="windowNote">Chưa có dữ liệu để phân tích.</p></div>
@@ -197,28 +200,41 @@ function add(v){cur().data.push(v);save();render()}
 function undo(){cur().data.pop();save();render()}
 function clearRound(){if(confirm('Xóa toàn bộ kết quả trong phiên này?')){cur().data=[];save();render()}}
 function pct(n,total){return total?(n/total*100).toFixed(1)+'%':'0%'}
-function estimateFive(){
- const field=document.getElementById('fiveInput'),box=document.getElementById('fiveResult');
- const tokens=field.value.toUpperCase().trim().split(/[^A-Z]+/).filter(Boolean);
- if(tokens.length!==5||tokens.some(x=>!['B','P','T'].includes(x))){
-  box.innerHTML='<strong>Vui lòng nhập đúng 5 kết quả.</strong><p>Ví dụ: B P B B T. Chỉ dùng B, P hoặc T.</p>';return;
+function tenTokens(raw){return raw.toUpperCase().trim().split(/[^A-Z]+/).filter(Boolean)}
+function loadTen(){
+ const raw=document.getElementById('tenInput').value,tokens=tenTokens(raw),box=document.getElementById('tenResult');
+ if(tokens.length!==10||tokens.some(x=>!['B','P','T'].includes(x))){box.innerHTML='<strong>Cần đúng 10 kết quả.</strong><p>Chỉ dùng B, P, T. Ví dụ: B P B B T P B P B B</p>';return}
+ window.tenWindow=tokens.slice();renderTen();
+}
+function resetTen(){window.tenWindow=[];document.getElementById('tenInput').value='';renderTen()}
+function pushTen(v){
+ if(!Array.isArray(window.tenWindow)||window.tenWindow.length!==10){document.getElementById('tenResult').innerHTML='<strong>Hãy nạp đủ 10 kết quả trước.</strong>';return}
+ window.tenWindow.push(v);window.tenWindow=window.tenWindow.slice(-10);renderTen();
+}
+function renderTen(){
+ const w=Array.isArray(window.tenWindow)?window.tenWindow:[];
+ const road=document.getElementById('tenRoad'),box=document.getElementById('tenResult');
+ if(!road||!box)return;
+ road.innerHTML=Array.from({length:10},(_,i)=>{const v=w[i];const label=v==='B'?'BANKER':v==='P'?'PLAYER':v==='T'?'TIE':'—';const color=v==='B'?'#df4545':v==='P'?'#287fd2':v==='T'?'#b58b36':'#48505b';return '<div style="min-width:0;text-align:center;border:1px solid #39414c;border-radius:8px;padding:7px 1px;background:#111821"><div style="margin:auto;width:23px;height:23px;border-radius:50%;border:2px solid '+color+';color:'+color+';display:grid;place-items:center;font-weight:800;font-size:12px">'+(v||'·')+'</div><small style="font-size:9px;color:#aab2bd">'+(i+1)+'</small></div>'}).join('');
+ if(w.length!==10){box.innerHTML='<strong>Chưa đủ 10 kết quả.</strong><p>Đã có '+w.length+'/10. Nạp chuỗi 10 ván để bắt đầu.</p>';return}
+ const hist=cur().data,after={B:0,P:0,T:0};let samples=0;
+ for(let i=0;i+10<hist.length;i++){
+  let same=true;for(let j=0;j<10;j++){if(hist[i+j]!==w[j]){same=false;break}}
+  if(same&&after[hist[i+10]]!==undefined){after[hist[i+10]]++;samples++}
  }
- const counts={B:0,P:0,T:0};tokens.forEach(x=>counts[x]++);
- const total=5,fmt=x=>(x/total*100).toFixed(1)+'%';
- const history=cur().data,match={B:0,P:0,T:0};let occurrences=0;
- for(let i=0;i+5<history.length;i++){
-  let same=true;for(let j=0;j<5;j++){if(history[i+j]!==tokens[j]){same=false;break;}}
-  if(same){const next=history[i+5];if(match[next]!==undefined){match[next]++;occurrences++;}}
- }
- let html='<strong>Thống kê 5 ván vừa nhập</strong><p>Banker: '+counts.B+'/5 ('+fmt(counts.B)+') · Player: '+counts.P+'/5 ('+fmt(counts.P)+') · Tie: '+counts.T+'/5 ('+fmt(counts.T)+')</p>';
- html+='<p>Chuỗi: '+tokens.join(' → ')+'</p>';
- if(occurrences>=5){
-  const pct=x=>(x/occurrences*100).toFixed(1)+'%';
-  html+='<strong>Thống kê kết quả xuất hiện sau chuỗi giống hệt trong lịch sử</strong><p>Banker: '+match.B+'/'+occurrences+' ('+pct(match.B)+') · Player: '+match.P+'/'+occurrences+' ('+pct(match.P)+') · Tie: '+match.T+'/'+occurrences+' ('+pct(match.T)+')</p><p>Đã tìm thấy '+occurrences+' lần trùng chuỗi trong '+history.length+' ván đã lưu. Đây chỉ là tần suất thực nghiệm của mẫu cũ.</p>';
+ const n=hist.length,base={B:0,P:0,T:0};hist.forEach(v=>{if(base[v]!==undefined)base[v]++});
+ let html='<strong>Cửa sổ hiện tại: '+w.join(' · ')+'</strong>';
+ if(samples>=5){
+  const pct=x=>(x/samples*100).toFixed(1)+'%';
+  const ranked=Object.entries(after).sort((a,b)=>b[1]-a[1]);
+  html+='<p><b>Tần suất kết quả kế tiếp trong '+samples+' lần chuỗi 10 ván trùng lịch sử:</b></p>';
+  html+='<p>🔴 Banker: '+after.B+'/'+samples+' ('+pct(after.B)+')<br>🔵 Player: '+after.P+'/'+samples+' ('+pct(after.P)+')<br>🟡 Tie: '+after.T+'/'+samples+' ('+pct(after.T)+')</p>';
+  html+='<p>Mẫu đứng đầu theo dữ liệu cũ: <b>'+(ranked[0][1]===ranked[1][1]?'chưa phân biệt rõ':ranked[0][0]==='B'?'Banker':ranked[0][0]==='P'?'Player':'Tie')+'</b>.</p>';
  }else{
-  html+='<strong>Chưa đủ dữ liệu để ước tính theo chuỗi 5 ván</strong><p>Trong lịch sử phiên này chỉ tìm thấy '+occurrences+' lần trùng chuỗi (cần ít nhất 5 lần). Hãy nhập thêm lịch sử chính xác; không nên suy ra xác suất ván kế tiếp từ 5 kết quả đơn lẻ.</p>';
+  html+='<p><b>Chưa đủ mẫu tương đồng để tính xác suất có ý nghĩa.</b> Tìm thấy '+samples+' lần chuỗi 10 ván này xuất hiện trước đó (cần ít nhất 5 lần).</p>';
+  html+='<p>Lịch sử phiên có '+n+' ván. Tỷ lệ tổng thể chỉ để tham khảo: Banker '+pct(base.B,n)+' · Player '+pct(base.P,n)+' · Tie '+pct(base.T,n)+'. Không xem đây là xác suất riêng của ván kế tiếp.</p>';
  }
- html+='<p style="color:#f0c77a">Lưu ý: Baccarat có tính ngẫu nhiên; chuỗi trước không bảo đảm hoặc làm thay đổi kết quả ván sau. Không dùng các tỷ lệ này như tín hiệu cược.</p>';
+ html+='<p style="color:#f0c77a">Lưu ý: kết quả Baccarat có tính ngẫu nhiên. Tần suất quá khứ không đảm bảo dự đoán ván sau và không tạo lợi thế chắc chắn.</p>';
  box.innerHTML=html;
 }
 function render(){
