@@ -32,25 +32,11 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Extract app
+      - name: Prepare website files
         run: |
           mkdir -p site
-          unzip -o baccarat_ai_pwa.zip -d site
-          test -f site/index.html
-          test -f site/manifest.webmanifest
-          test -f site/sw.js
+          cp index.html manifest.webmanifest sw.js icon-192.png icon-512.png site/
           touch site/.nojekyll
-
-      - name: Extract files into repository root
-        run: |
-          cp -a site/. .
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add index.html manifest.webmanifest sw.js icon-192.png icon-512.png README.txt .nojekyll
-          if ! git diff --cached --quiet; then
-            git commit -m "Extract Baccarat AI PRO files into repository root"
-            git push
-          fi
 
       - name: Configure Pages
         uses: actions/configure-pages@v5
