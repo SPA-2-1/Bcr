@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#090912">
+<title>BACCARAT AI PRO 5.5</title>
+<style>
+:root{--bg:#090912;--panel:#121321;--panel2:#191a2c;--line:#292b43;--text:#f4f4fb;--muted:#9698b3;--purple:#9a6cff;--pink:#ec69c7;--blue:#38a9ff;--red:#ff5368;--gold:#f4c45e;--green:#52d6a1}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 80% -10%,#292044 0,transparent 34%),var(--bg);color:var(--text);font:14px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+.app{max-width:1100px;margin:auto;padding:16px 14px 100px}.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:8px 0 18px}.brand{display:flex;align-items:center;gap:10px}.logo{width:42px;height:42px;border-radius:14px;background:linear-gradient(135deg,var(--purple),var(--pink));display:grid;place-items:center;font-size:22px;box-shadow:0 8px 28px #9a6cff44}.brand h1{font-size:17px;letter-spacing:1.4px;margin:0}.brand small{color:var(--muted);font-size:10px;letter-spacing:2px}.status{font-size:11px;color:var(--green);border:1px solid #52d6a144;border-radius:20px;padding:7px 10px}
+.tabs{display:flex;gap:7px;overflow:auto;padding-bottom:12px;scrollbar-width:none}.tab{white-space:nowrap;border:1px solid var(--line);background:#111220;color:var(--muted);padding:10px 13px;border-radius:11px;font-weight:650}.tab.active{background:linear-gradient(120deg,#6f4bd8,#a34fba);border-color:transparent;color:white}
+.grid{display:grid;grid-template-columns:repeat(12,1fr);gap:12px}.card{background:linear-gradient(145deg,#171829,#10111e);border:1px solid var(--line);border-radius:17px;padding:15px;min-width:0}.span12{grid-column:span 12}.span8{grid-column:span 8}.span6{grid-column:span 6}.span4{grid-column:span 4}.cardhead{display:flex;align-items:center;justify-content:space-between;margin-bottom:13px}.card h2{font-size:14px;margin:0;font-weight:750}.sub{font-size:11px;color:var(--muted)}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.stat{background:#0d0e19;border:1px solid #24263c;border-radius:12px;padding:12px}.stat b{display:block;font-size:22px;margin-bottom:4px}.stat span{font-size:10px;color:var(--muted)}.b{color:var(--red)}.p{color:var(--blue)}.t{color:var(--gold)}
+.actions{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}.pick{border:0;border-radius:14px;padding:17px 8px;color:white;font-weight:800;font-size:17px;box-shadow:inset 0 -3px #0003;cursor:pointer}.pick small{display:block;font-size:10px;font-weight:600;opacity:.8;margin-top:4px}.pick:active{transform:scale(.98)}.pickB{background:linear-gradient(145deg,#ff6474,#c52e4d)}.pickP{background:linear-gradient(145deg,#48baff,#2164cf)}.pickT{background:linear-gradient(145deg,#f6d477,#b78025);color:#261b05}
+.btn{background:#24253b;border:1px solid #363852;color:#eee;border-radius:10px;padding:9px 12px;font-weight:650;cursor:pointer}.btn.primary{background:linear-gradient(120deg,#7652db,#ad55b8);border:0}.btn.danger{color:#ff8793}.btnrow{display:flex;gap:7px;flex-wrap:wrap}.history{display:flex;gap:6px;flex-wrap:wrap;max-height:110px;overflow:auto}.chip{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-size:11px;font-weight:800;border:1px solid #ffffff33}.chip.B{background:#c93750}.chip.P{background:#2369c9}.chip.T{background:#b8892d;color:#201500}
+.roadwrap{overflow:auto}.road{display:grid;grid-template-rows:repeat(6,30px);grid-auto-columns:30px;grid-auto-flow:column;gap:3px;min-height:200px;padding:6px;background:#0b0c17;border-radius:10px;align-content:start}.cell{position:relative}.cell .tiecount{position:absolute;right:-3px;top:-5px;background:#d8b04f;color:#211805;border-radius:8px;padding:1px 3px;font-size:8px}.cell{border:1px solid #292b40;border-radius:50%;display:grid;place-items:center;font-size:10px;font-weight:800;color:#fff}.cell.B{background:#b8324b}.cell.P{background:#2368bd}.cell.T{background:#9d7628}
+.roadtabs{display:flex;gap:6px;overflow:auto;margin:0 0 9px}.roadtab{font-size:11px;padding:7px 10px;border-radius:8px;background:#0d0e1b;border:1px solid var(--line);color:var(--muted);white-space:nowrap}.roadtab.active{color:#fff;border-color:var(--purple)}
+.barline{height:9px;border-radius:20px;background:#26283c;overflow:hidden;display:flex;margin:8px 0}.barline i{display:block;height:100%}.analysis{display:grid;grid-template-columns:1fr 1fr;gap:8px}.insight{padding:11px;border-radius:11px;background:#0d0e1a;border:1px solid #282a40}.insight strong{font-size:13px}.insight p{margin:5px 0 0;color:var(--muted);font-size:11px;line-height:1.45}
+input,select{background:#0d0e1a;border:1px solid var(--line);border-radius:9px;color:white;padding:10px;max-width:100%}.upload{border:1px dashed #555071;border-radius:13px;padding:18px;text-align:center;color:var(--muted)}.upload input{width:100%;margin-top:10px}.preview{max-width:100%;max-height:220px;border-radius:10px;margin-top:10px;display:none}.notice{font-size:11px;color:var(--muted);line-height:1.5}.hidden{display:none!important}.sessionlist{display:flex;gap:7px;flex-wrap:wrap}.sessionitem{padding:9px 11px;background:#0d0e1a;border:1px solid var(--line);border-radius:10px;font-size:12px}.footer{position:fixed;bottom:0;left:0;right:0;padding:10px 14px calc(10px + env(safe-area-inset-bottom));background:#090912ee;backdrop-filter:blur(15px);border-top:1px solid #27283b;text-align:center;color:#8587a1;font-size:10px}
+@media(max-width:700px){.span8,.span6,.span4{grid-column:span 12}.stats{grid-template-columns:repeat(2,1fr)}.app{padding-left:11px;padding-right:11px}.card{padding:13px}.top{margin-top:4px}.brand h1{font-size:15px}}
+</style>
+
+<meta name="theme-color" content="#100d1c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Baccarat AI">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" href="./icon-192.png">
+
+
+<style id="quickBubbleStyles">
+#quickBubble{position:fixed;right:16px;bottom:92px;z-index:99999;width:54px;height:54px;border-radius:50%;
+display:flex;align-items:center;justify-content:center;background:linear-gradient(145deg,#c45cff,#6726b8);
+color:#fff;font-size:25px;font-weight:900;box-shadow:0 5px 22px #a44cff88;border:2px solid #f0d5ff;
+touch-action:none;user-select:none;cursor:grab}
+.quick-panel{display:none;position:fixed;right:14px;bottom:154px;z-index:100000;width:min(310px,calc(100vw - 28px));
+padding:14px;border-radius:17px;background:#171326;color:#fff;border:1px solid #8752ba;box-shadow:0 12px 35px #0009;font-size:13px}
+.quick-panel.open{display:block}.quick-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.quick-head button{background:transparent;color:#fff;border:0;font-size:24px}
+.quick-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}.quick-stats div{background:#242038;border-radius:10px;padding:9px;text-align:center}
+.quick-stats small,.quick-stats b{display:block}.quick-stats b{font-size:20px;margin-top:4px}
+#quickSummary{color:#d5cde5;line-height:1.5}.quick-panel>button{width:100%;margin-top:8px;padding:10px;border-radius:9px;border:0;background:#7c3bc1;color:white;font-weight:700}
+.quick-panel>button+button{background:#302642;border:1px solid #7951a1}.quick-note{font-size:10px;color:#b9adc9;line-height:1.45}
+@media (display-mode: standalone){#quickBubble{bottom:105px}}
+</style>
+
+</head>
+<body>
+<div id="startGate" style="position:fixed;inset:0;z-index:9999;background:radial-gradient(circle at 50% 20%,#34205f,#090a13 65%);display:grid;place-items:center;padding:22px;text-align:center">
+ <div style="width:min(100%,440px);border:1px solid #ffffff22;background:#10111feF;border-radius:22px;padding:28px;box-shadow:0 20px 80px #0009">
+  <div style="font-size:42px;margin-bottom:8px">♠</div><h1 style="margin:0 0 8px;color:#fff">BACCARAT AI PRO 5.5</h1>
+  <p style="color:#b9b7ca;line-height:1.6">Mở bàn F168, nhập hoặc quét ảnh lịch sử và xem thống kê từng bàn.</p>
+  <button class="btn primary" style="width:100%;padding:15px;font-size:16px" onclick="startTool()">▶ BẮT ĐẦU</button>
+  <p style="font-size:11px;color:#9291a6;margin:14px 0 0">Chỉ phân tích dữ liệu lịch sử. Không có khả năng biết trước kết quả ván tiếp theo.</p>
+ </div>
+</div>
+<div class="app">
+<header class="top"><div class="brand"><div class="logo">♠</div><div><h1>BACCARAT AI PRO 5.5</h1><small>STATISTICS • ROADMAP • SESSION</small></div></div><div class="status" id="analysisStatus">● SẴN SÀNG • PHÂN TÍCH TỰ ĐỘNG</div></header>
+<nav class="tabs">
+<button class="tab active" data-view="dashboard">Tổng quan</button><button class="tab" data-view="scanner">Scanner</button><button class="tab" data-view="roads">Bảng cầu</button><button class="tab" data-view="sessions">Phiên chơi</button><button class="tab" data-view="longhu">🐉 Long Hổ</button><button class="tab" data-view="alltables">📋 Tất cả bàn</button>
+</nav>
+<section id="longhu" class="view hidden"><div class="grid">
+<div class="card span12"><div class="cardhead"><h2>🐉 PHÂN TÍCH LONG HỔ</h2><span class="sub">Dữ liệu riêng, không trộn với Baccarat</span></div>
+<p class="notice">Chọn đúng kết quả sau mỗi ván: Long, Hổ hoặc Hòa. Dữ liệu được lưu riêng trên thiết bị. Tần suất lịch sử chỉ mô tả các ván đã ghi, không dự đoán kết quả tiếp theo.</p>
+<div class="stats">
+<div class="stat"><b id="lhLong" style="color:#e8b64e">0</b><span>🐉 LONG</span></div>
+<div class="stat"><b id="lhTiger" style="color:#55a9ff">0</b><span>🐅 HỔ</span></div>
+<div class="stat"><b id="lhTie" style="color:#55d6a2">0</b><span>HÒA</span></div>
+<div class="stat"><b id="lhTotal">0</b><span>TỔNG VÁN</span></div>
+</div>
+<div class="barline"><i id="lhBarLong" style="width:0;background:#e8b64e"></i><i id="lhBarTiger" style="width:0;background:#55a9ff"></i><i id="lhBarTie" style="width:0;background:#55d6a2"></i></div>
+<div class="sub" id="lhPercent">Chưa có dữ liệu</div>
+</div>
+<div class="card span6"><div class="cardhead"><h2>NHẬP KẾT QUẢ LONG HỔ</h2><span class="sub">Một chạm</span></div>
+<div class="actions"><button class="pick" style="background:linear-gradient(145deg,#d5a43a,#8c5e12)" onclick="addLH('L')">🐉 LONG<small>Nhập Long</small></button><button class="pick" style="background:linear-gradient(145deg,#398fe4,#174b9b)" onclick="addLH('H')">🐅 HỔ<small>Nhập Hổ</small></button><button class="pick" style="background:linear-gradient(145deg,#58c99a,#237d5a)" onclick="addLH('T')">HÒA<small>Nhập Hòa</small></button></div>
+<div class="btnrow" style="margin-top:12px"><button class="btn" onclick="undoLH()">↶ Hoàn tác</button><button class="btn danger" onclick="clearLH()">Xóa lịch sử Long Hổ</button></div>
+</div>
+<div class="card span6"><div class="cardhead"><h2>THỐNG KÊ MÔ TẢ</h2><span class="sub">Không phải tín hiệu cược</span></div>
+<div class="analysis"><div class="insight"><strong id="lhLead">Chưa đủ dữ liệu</strong><p>Bên xuất hiện nhiều hơn trong lịch sử.</p></div><div class="insight"><strong id="lhStreak">0 ván</strong><p>Chuỗi Long/Hổ gần nhất, bỏ qua Hòa.</p></div></div>
+<p class="notice" id="lhWindow">Chưa có dữ liệu.</p></div>
+<div class="card span12"><div class="cardhead"><h2>LỊCH SỬ LONG HỔ</h2><span class="sub" id="lhHistoryCount">0 kết quả</span></div><div class="history" id="lhHistory"></div>
+<div class="btnrow" style="margin-top:12px"><input id="lhBulk" placeholder="Ví dụ: L H H T L" style="flex:1;min-width:190px"><button class="btn primary" onclick="addLHBulk()">Nhập chuỗi</button><button class="btn" onclick="exportLH()">Xuất CSV</button></div></div>
+</div></section>
+<section id="alltables" class="view hidden"><div class="grid">
+<div class="card span12"><div class="cardhead"><h2>📋 DANH SÁCH TẤT CẢ BÀN ĐANG QUẢN LÝ</h2><span class="sub" id="tableCount">0 bàn</span></div>
+<p class="notice">Đã tạo sẵn các bàn nhận diện được từ ảnh bạn gửi: C02, C05, C07, C08 và C09. Số B/P/Hòa ở ảnh danh sách chỉ được lưu làm số liệu tham chiếu, không tự ghép thành lịch sử từng ván. Danh sách này chưa tự động lấy tất cả bàn đang chạy trên F168.</p>
+<div id="allTableList" class="sessionlist"></div></div>
+<div class="card span12"><h2>THÊM BÀN MỚI</h2><div class="btnrow" style="margin-top:12px">
+<select id="newTableType"><option value="baccarat">Baccarat</option><option value="longhu">Long Hổ</option></select>
+<input id="newTableName" placeholder="Mã/tên bàn, ví dụ Baccarat C02" style="flex:1;min-width:180px">
+<button class="btn primary" onclick="addManagedTable()">+ Thêm bàn</button></div>
+<p class="notice">Mỗi bàn có lịch sử riêng. Có thể thêm tất cả mã bàn nhìn thấy trên F168; sau đó chọn Phân tích để mở đúng bàn.</p></div>
+</div></section>
+<section id="dashboard" class="view">
+<div class="grid">
+<div class="card span12"><div class="cardhead"><h2>THỐNG KÊ PHIÊN HIỆN TẠI</h2><span class="sub" id="sessionName">Phiên mặc định</span></div><div class="stats">
+<div class="stat"><b class="b" id="countB">0</b><span>BANKER</span></div><div class="stat"><b class="p" id="countP">0</b><span>PLAYER</span></div><div class="stat"><b class="t" id="countT">0</b><span>TIE</span></div><div class="stat"><b id="total">0</b><span>TỔNG VÁN</span></div></div>
+<div class="barline"><i id="barB" style="width:0;background:var(--red)"></i><i id="barP" style="width:0;background:var(--blue)"></i><i id="barT" style="width:0;background:var(--gold)"></i></div><div class="sub" id="percentText">Chưa có dữ liệu</div></div>
+<div class="card span6"><div class="cardhead"><h2>NHẬP KẾT QUẢ NHANH</h2><span class="sub">Một chạm</span></div><div class="actions"><button class="pick pickB" onclick="add('B')">BANKER<small>Nhập B</small></button><button class="pick pickP" onclick="add('P')">PLAYER<small>Nhập P</small></button><button class="pick pickT" onclick="add('T')">TIE<small>Nhập T</small></button></div><div class="btnrow" style="margin-top:12px"><button class="btn" onclick="undo()">↶ Hoàn tác</button><button class="btn danger" onclick="clearRound()">Xóa phiên</button></div></div>
+<div class="card span6"><div class="cardhead"><h2>AI STATISTICS</h2><span class="sub">Dựa trên lịch sử nhập</span></div><div class="analysis"><div class="insight"><strong id="trend">Chưa đủ dữ liệu</strong><p>Xu hướng xuất hiện nhiều hơn trong phiên.</p></div><div class="insight"><strong id="streak">0 ván</strong><p>Chuỗi kết quả hiện tại, bỏ qua Tie.</p></div><div class="insight"><strong id="pattern">Chưa xác định</strong><p>Mẫu lặp gần đây, chỉ mang tính mô tả.</p></div><div class="insight"><strong id="confidence">—</strong><p>Độ tin cậy thống kê không phải xác suất thắng ván tới.</p></div></div></div>
+<div class="card span12"><div class="cardhead"><h2>PHÂN TÍCH THEO KHOẢNG</h2><span class="sub">Thống kê mô tả, không dự báo</span></div><div class="stats"><div class="stat"><b id="w20">—</b><span>20 VÁN GẦN NHẤT</span></div><div class="stat"><b id="w50">—</b><span>50 VÁN GẦN NHẤT</span></div><div class="stat"><b id="w100">—</b><span>100 VÁN GẦN NHẤT</span></div><div class="stat"><b id="switchRate">—</b><span>TỶ LỆ ĐỔI B/P</span></div></div><p class="notice" id="windowNote">Chưa có dữ liệu để phân tích.</p></div>
+<div class="card span12"><div class="cardhead"><h2>NHẬP NHIỀU KẾT QUẢ</h2><span class="sub">Dán chuỗi B P T</span></div><input id="bulkInput" placeholder="Ví dụ: B P P T B B P" style="width:100%"><div class="btnrow" style="margin-top:9px"><button class="btn primary" onclick="addBulk()">Thêm chuỗi</button><button class="btn" onclick="document.getElementById('bulkInput').value=''">Xóa ô nhập</button></div><p class="notice">Chỉ nhận các token độc lập B, P hoặc T; kiểm tra thứ tự trước khi thêm.</p></div>
+<div class="card span12"><div class="cardhead"><h2>LỊCH SỬ GẦN ĐÂY</h2><span class="sub" id="historyCount">0 kết quả</span></div><div class="history" id="history"></div></div>
+</div></section>
+<section id="scanner" class="view hidden"><div class="grid">
+<div class="card span12"><div class="cardhead"><h2>F168 – BÀN TRỰC TUYẾN</h2><span class="sub">Mở trang nguồn trong cửa sổ riêng</span></div>
+<p class="notice">Trang F168 có thể yêu cầu đăng nhập và có thể chặn nhúng. Nếu khung bên dưới không hiển thị, hãy mở trang bằng nút bên dưới; sau đó chụp màn hình bảng và tải ảnh vào OCR. Công cụ không đọc được DOM/cookie của trang bên ngoài.</p>
+<div class="btnrow"><a class="btn primary" href="https://m.f168authentic.net/home/embedded" target="_blank" rel="noopener">Mở F168</a><button class="btn" onclick="document.getElementById('f168Frame').src='https://m.f168authentic.net/home/embedded';document.getElementById('f168Frame').style.display='block'">Thử tải trong khung</button></div>
+<iframe id="f168Frame" title="F168" src="about:blank" style="display:none;width:100%;height:65vh;min-height:420px;border:1px solid var(--line);border-radius:12px;background:#080912;margin-top:12px" loading="lazy" referrerpolicy="no-referrer"></iframe>
+</div>
+<div class="card span12"><div class="cardhead"><h2>XẾP HẠNG THỐNG KÊ CÁC BÀN ĐÃ GHI</h2><span class="sub">Theo dữ liệu lịch sử từng phiên</span></div><div id="tableRanking" class="notice">Chưa có dữ liệu. Tạo mỗi bàn thành một phiên riêng.</div></div>
+<div class="card span6"><div class="cardhead"><h2>NHẬN DIỆN TỪ ẢNH</h2><span class="sub">OCR hỗ trợ</span></div><div class="upload">Chọn ảnh bảng kết quả Baccarat<input id="imageInput" type="file" accept="image/*"><img id="preview" class="preview"><div class="btnrow" style="justify-content:center;margin-top:10px"><button class="btn primary" id="ocrBtn">Quét ảnh bằng OCR</button></div></div><p class="notice" id="ocrStatus">OCR nhận diện ký tự B / P / T nếu ảnh rõ và ký hiệu dễ đọc. Bạn cần kiểm tra kết quả trước khi thêm vào lịch sử.</p></div>
+<div class="card span6"><div class="cardhead"><h2>KẾT QUẢ NHẬN DIỆN</h2><span class="sub" id="ocrCount">0 ký tự</span></div><textarea id="ocrOutput" rows="6" style="width:100%;background:#0d0e1a;color:white;border:1px solid var(--line);border-radius:10px;padding:10px" placeholder="Kết quả OCR sẽ hiển thị ở đây..."></textarea><div class="btnrow" style="margin-top:10px"><button class="btn" onclick="parseOCR()">Lọc B / P / T</button><button class="btn primary" onclick="applyOCR()">Thêm kết quả đã lọc</button></div><div class="history" id="parsed" style="margin-top:12px"></div></div>
+<div class="card span12"><h2>Quy trình sử dụng</h2><p class="notice">1. Mở F168 và chọn bàn. 2. Chụp màn hình bảng lịch sử. 3. Tải ảnh vào OCR. 4. Kiểm tra B/P/T rồi mới thêm vào phiên riêng của bàn đó. 5. So sánh tần suất lịch sử giữa các phiên. OCR không tự xác định chính xác tên bàn hoặc vị trí từng ô.</p><p class="notice">Tần suất Banker/Player trong quá khứ không phải xác suất thắng ở ván kế tiếp; thứ hạng chỉ mô tả mẫu đã nhập, không phải khuyến nghị đặt cược.</p></div>
+</div></section>
+<section id="roads" class="view hidden"><div class="grid"><div class="card span12"><div class="cardhead"><h2>ROADMAP</h2><span class="sub">Từ dữ liệu phiên hiện tại</span></div><div class="roadtabs"><button class="roadtab active" data-road="big">Big Road</button><button class="roadtab" data-road="bead">Bead Plate</button><button class="roadtab" data-road="eye">Big Eye Boy*</button><button class="roadtab" data-road="small">Small Road*</button><button class="roadtab" data-road="roach">Cockroach Road*</button></div><div class="roadwrap"><div class="road" id="road"></div></div><p class="notice" id="roadNote">Big Road xếp kết quả theo quy tắc xuống hàng khi cùng cửa, chuyển cột khi đổi cửa; Tie được gắn lên ô kết quả gần nhất.</p></div><div class="card span12"><h2>GHI CHÚ KỸ THUẬT</h2><p class="notice">Big Road và Bead Plate được dựng từ lịch sử phiên, Tie không tạo bead mới mà được đánh dấu trên ô gần nhất. Ba bảng phụ là chế độ minh họa xu hướng, không phải tín hiệu dự báo và không thay thế bộ roadmap đã kiểm định của casino.</p></div></div></section>
+<section id="sessions" class="view hidden"><div class="grid"><div class="card span6"><h2>TẠO PHIÊN MỚI</h2><p class="sub">Mỗi phiên lưu độc lập trên thiết bị này.</p><input id="newSessionName" placeholder="Tên phiên, ví dụ: Bàn 01" style="width:100%;margin:12px 0"><div class="btnrow"><button class="btn primary" onclick="newSession()">+ Tạo phiên</button><button class="btn" onclick="renameSession()">Đổi tên phiên đang mở</button><button class="btn danger" onclick="deleteSession()">Xóa phiên đang mở</button></div></div><div class="card span6"><h2>QUẢN LÝ DỮ LIỆU</h2><p class="notice">Dữ liệu được lưu trong trình duyệt trên thiết bị. Xóa dữ liệu trình duyệt có thể làm mất lịch sử.</p><div class="btnrow"><button class="btn" onclick="exportCSV()">Xuất CSV</button><button class="btn" onclick="exportJSON()">Sao lưu JSON</button><label class="btn">Nhập JSON<input type="file" accept=".json,application/json" id="importFile" hidden></label></div></div><div class="card span12"><div class="cardhead"><h2>CHỈNH SỬA LỊCH SỬ PHIÊN</h2><span class="sub">Kiểm tra trước khi lưu</span></div>
+<textarea id="historyEditor" rows="4" placeholder="Ví dụ: B P P T B B P" style="width:100%;background:#0d0e1a;border:1px solid var(--line);border-radius:10px;color:white;padding:12px;resize:vertical"></textarea>
+<p class="notice" id="editorInfo">Mỗi kết quả cách nhau bằng dấu cách hoặc dấu phẩy. Lưu sẽ thay thế toàn bộ lịch sử của phiên đang chọn.</p>
+<div class="btnrow"><button class="btn primary" onclick="saveEditedHistory()">Lưu lịch sử đã sửa</button><button class="btn" onclick="loadHistoryEditor()">Tải lại dữ liệu hiện tại</button><button class="btn danger" onclick="removeRound()">Xóa một ván theo số thứ tự</button><input id="roundToRemove" type="number" min="1" placeholder="Số ván" style="width:100px"></div>
+</div><div class="card span12"><div class="cardhead"><h2>DANH SÁCH PHIÊN</h2><span class="sub">Chọn để chuyển phiên</span></div><div class="sessionlist" id="sessionList"></div></div></div></section>
+</div><div class="footer">BACCARAT AI PRO • Công cụ thống kê lịch sử, không đảm bảo dự đoán kết quả ngẫu nhiên.</div>
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+<script>
+const KEY='baccarat_ai_pro_v1', LHKEY='baccarat_longhu_v1';let db=load();let parsed=[];let lhData=loadLH();
+function loadLH(){try{const a=JSON.parse(localStorage.getItem(LHKEY));return Array.isArray(a)&&a.every(x=>['L','H','T'].includes(x))?a:[]}catch(e){return []}}
+function saveLH(){try{localStorage.setItem(LHKEY,JSON.stringify(lhData));return true}catch(e){alert('Không thể lưu dữ liệu Long Hổ. Hãy xuất CSV để sao lưu.');return false}}
+function addLH(v){cur().lhData.push(v);save();renderLH()}
+function undoLH(){if(cur().lhData.length){cur().lhData.pop();save();renderLH()}}
+function clearLH(){if(confirm('Xóa toàn bộ lịch sử Long Hổ của bàn đang chọn?')){const old=cur().lhData.slice();cur().lhData=[];if(!save())cur().lhData=old;renderLH()}}
+function addLHBulk(){const raw=document.getElementById('lhBulk').value.trim().toUpperCase();const a=raw.split(/[^A-Z]+/).filter(Boolean);if(!a.length||a.some(x=>!['L','H','T'].includes(x))){alert('Chỉ nhập L (Long), H (Hổ), T (Hòa). Ví dụ: L H H T L');return}if(!confirm('Thêm '+a.length+' kết quả Long Hổ?'))return;cur().lhData.push(...a);document.getElementById('lhBulk').value='';save();renderLH()}
+function renderLH(){
+ const history=Array.isArray(cur().lhData)?cur().lhData:[];
+ const l=history.filter(x=>x==='L').length,h=history.filter(x=>x==='H').length,t=history.filter(x=>x==='T').length,n=history.length,d=l+h;
+ const set=(id,v)=>{const e=document.getElementById(id);if(e)e.textContent=v};
+ set('lhLong',l);set('lhTiger',h);set('lhTie',t);set('lhTotal',n);
+ const width=(v)=>n?(v/n*100).toFixed(1)+'%':'0%';
+ ['Long','Tiger','Tie'].forEach((x,i)=>{const e=document.getElementById(['lhBarLong','lhBarTiger','lhBarTie'][i]);if(e)e.style.width=width([l,h,t][i])});
+ set('lhPercent',n?`Long ${width(l)} · Hổ ${width(h)} · Hòa ${width(t)}`:'Chưa có dữ liệu');
+ set('lhHistoryCount',n+' kết quả');
+ const hist=document.getElementById('lhHistory');if(hist)hist.innerHTML=history.slice(-120).map(x=>`<span class="chip" style="background:${x==='L'?'#9a6c1e':x==='H'?'#2369bd':'#287e60'}">${x}</span>`).join('');
+ set('lhLead',d?(l===h?'Long và Hổ bằng nhau':l>h?'Long xuất hiện nhiều hơn':'Hổ xuất hiện nhiều hơn'):'Chưa đủ dữ liệu');
+ const seq=history.filter(x=>x!=='T'),last=seq.at(-1);let streak=0;for(let i=seq.length-1;i>=0&&seq[i]===last;i--)streak++;
+ set('lhStreak',streak?`${last==='L'?'Long':'Hổ'} · ${streak} ván`:'0 ván');
+ set('lhWindow',`Trong ${d} ván có kết quả Long/Hổ: Long ${d?((l/d)*100).toFixed(1):0}% · Hổ ${d?((h/d)*100).toFixed(1):0}%. Tỷ lệ này không phải xác suất của ván kế tiếp.`);
+}
+function exportLH(){const rows=['round,result',...(cur().lhData||[]).map((v,i)=>(i+1)+','+({L:'Long',H:'Ho',T:'Hoa'}[v]))];download('long-ho-history.csv','\\uFEFF'+rows.join('\\n'),'text/csv;charset=utf-8')}
+function seedF168TablesFromReference(){
+ const refs=[
+  {code:'C02',name:'Baccarat C02',snapshot:{B:2,P:4,T:2}},
+  {code:'C05',name:'Baccarat C05',snapshot:{B:2,P:1,T:0}},
+  {code:'C07',name:'Baccarat C07',snapshot:{B:19,P:15,T:3}},
+  {code:'C08',name:'Baccarat C08',snapshot:null},
+  {code:'C09',name:'Baccarat C09',snapshot:null}
+ ];
+ for(const r of refs){
+  const exists=Object.values(db.sessions).some(x=>x.code===r.code||x.name===r.name);
+  if(!exists){
+   const id='f168_'+r.code.toLowerCase();
+   db.sessions[id]={name:r.name,code:r.code,type:'baccarat',data:[],lhData:[],snapshot:r.snapshot,source:'Ảnh người dùng cung cấp'};
+  }else{
+   const found=Object.values(db.sessions).find(x=>x.code===r.code||x.name===r.name);
+   if(found&&!found.code)found.code=r.code;
+   if(found&&r.snapshot&&!found.snapshot)found.snapshot=r.snapshot;
+  }
+ }
+ save();
+}
+function startTool(){
+ document.getElementById('startGate').style.display='none';
+}
+function renderTableRanking(){
+ const box=document.getElementById('tableRanking');if(!box)return;
+ const rows=Object.entries(db.sessions).map(([id,s])=>{
+  const b=s.data.filter(x=>x==='B').length,p=s.data.filter(x=>x==='P').length,t=s.data.filter(x=>x==='T').length,n=b+p;
+  const lead=b>p?'Banker':p>b?'Player':'Cân bằng';
+  const rate=n?Math.max(b,p)/n*100:0;
+  return {name:s.name,b,p,t,n,lead,rate};
+ }).filter(x=>x.n>0).sort((a,b)=>b.rate-a.rate);
+ if(!rows.length){box.textContent='Chưa có dữ liệu. Hãy tạo mỗi bàn thành một phiên riêng và nhập kết quả lịch sử.';return;}
+ box.innerHTML=rows.map((r,i)=>`<div style="padding:10px 0;border-bottom:1px solid #ffffff18"><b>${i+1}. ${escapeHtml(r.name)}</b> · ${r.lead} xuất hiện nhiều hơn <b>${r.rate.toFixed(1)}%</b><div style="color:#aaa;font-size:12px;margin-top:4px">B ${r.b} · P ${r.p} · T ${r.t} · ${r.n} ván không hòa</div></div>`).join('')+
+ '<p style="margin-top:10px;color:#f0c77a">Xếp hạng theo tần suất lịch sử của bên xuất hiện nhiều hơn, không phải tỷ lệ thắng dự đoán.</p>';
+}
+function load(){try{return JSON.parse(localStorage.getItem(KEY))||{active:'s1',sessions:{s1:{name:'Phiên mặc định',type:'baccarat',data:[],lhData:[]}}}}catch(e){return {active:'s1',sessions:{s1:{name:'Phiên mặc định',type:'baccarat',data:[],lhData:[]}}}}}
+function save(){
+ try{localStorage.setItem(KEY,JSON.stringify(db));return true}
+ catch(e){alert('Không thể lưu dữ liệu. Bộ nhớ trình duyệt có thể đã đầy. Hãy xuất JSON để sao lưu.');return false}
+}
+function cur(){const s=db.sessions[db.active];if(!s.type)s.type='baccarat';if(!Array.isArray(s.lhData))s.lhData=[];return s}
+function add(v){cur().data.push(v);save();render()}
+function undo(){cur().data.pop();save();render()}
+function clearRound(){if(confirm('Xóa toàn bộ kết quả trong phiên này?')){cur().data=[];save();render()}}
+function pct(n,total){return total?(n/total*100).toFixed(1)+'%':'0%'}
+function render(){
+ const analysisStarted=performance.now();
+ const a=cur().data, b=a.filter(x=>x==='B').length,p=a.filter(x=>x==='P').length,t=a.filter(x=>x==='T').length,n=a.length;
+ document.getElementById('sessionName').textContent=cur().name;
+ ['B','P','T'].forEach((k,i)=>document.getElementById('count'+k).textContent=[b,p,t][i]);
+ document.getElementById('total').textContent=n;
+ document.getElementById('barB').style.width=pct(b,n);document.getElementById('barP').style.width=pct(p,n);document.getElementById('barT').style.width=pct(t,n);
+ document.getElementById('percentText').textContent=n?`Banker ${pct(b,n)} • Player ${pct(p,n)} • Tie ${pct(t,n)}`:'Chưa có dữ liệu';
+ document.getElementById('historyCount').textContent=n+' kết quả';
+ document.getElementById('history').innerHTML=a.slice(-100).map(x=>`<span class="chip ${x}">${x}</span>`).join('');
+ let seq=a.filter(x=>x!=='T'),last=seq.at(-1),st=0;for(let i=seq.length-1;i>=0&&seq[i]===last;i--)st++;
+ document.getElementById('streak').textContent=st?`${last} • ${st} ván`:'0 ván';
+ let lead=b===p?'Bằng nhau':b>p?'Banker nhiều hơn':'Player nhiều hơn';document.getElementById('trend').textContent=n?lead:'Chưa đủ dữ liệu';
+ let tail=seq.slice(-8).join('');let pat='Chưa xác định';if(tail.length>=4&&/(BP){2,}|(PB){2,}/.test(tail))pat='Luân phiên';else if(st>=3)pat='Bệt '+last;else if(tail.endsWith('BBPP')||tail.endsWith('PPBB'))pat='Cụm 2-2';
+ document.getElementById('pattern').textContent=pat;document.getElementById('confidence').textContent=n>=30?'Mẫu lịch sử ≥ 30 ván':n>=10?'Mẫu nhỏ':'Cần thêm dữ liệu';
+ [20,50,100].forEach(k=>{let w=a.slice(-k),wb=w.filter(x=>x==='B').length,wp=w.filter(x=>x==='P').length,wt=w.filter(x=>x==='T').length;let target=document.getElementById('w'+k);if(target)target.textContent=w.length?`B ${pct(wb,w.length)} · P ${pct(wp,w.length)}`:'—';});
+ let decisive=a.filter(x=>x!=='T'),changes=0;for(let i=1;i<decisive.length;i++)if(decisive[i]!==decisive[i-1])changes++;
+ let sr=document.getElementById('switchRate');if(sr)sr.textContent=decisive.length>1?pct(changes,decisive.length-1):'—';
+ let wn=document.getElementById('windowNote');if(wn)wn.textContent=`Đã có ${n} ván; các tỷ lệ trên chỉ mô tả mẫu lịch sử của phiên hiện tại. Mẫu nhỏ hoặc chuỗi ngắn không tạo lợi thế dự đoán.`;
+
+ drawRoad('big');renderSessions();loadHistoryEditor();renderTableRanking();renderLH();
+ const elapsed=Math.round(performance.now()-analysisStarted);
+ const status=document.getElementById('analysisStatus');
+ if(status)status.textContent=`● ĐÃ PHÂN TÍCH • ${elapsed} ms`;
+}
+function buildBigRoad(data){
+ const grid=[];let last=null,col=-1,row=0,pendingTies=0;
+ const occupied=(c,r)=>!!(grid[c]&&grid[c][r]);
+ for(const result of data){
+  if(result==='T'){
+   if(col>=0&&grid[col]&&grid[col][row])grid[col][row].ties++;
+   else pendingTies++;
+   continue;
+  }
+  if(last===null){col=0;row=0;}
+  else if(result===last){
+   if(row<5&&!occupied(col,row+1))row++;
+   else {let next=col+1;while(occupied(next,row))next++;col=next;}
+  }else{
+   col++;row=0;
+   while(occupied(col,row))col++;
+  }
+  if(!grid[col])grid[col]=[];
+  grid[col][row]={v:result,ties:pendingTies};pendingTies=0;last=result;
+ }
+ return {grid};
+}
+function drawRoad(type){
+ const data=cur().data,el=document.getElementById('road');el.innerHTML='';
+ if(type==='big'){
+  const {grid}=buildBigRoad(data);
+  grid.forEach((column,c)=>column.forEach((item,r)=>{
+   if(!item)return;let cell=document.createElement('div');cell.className='cell '+item.v;
+   cell.style.gridColumn=c+1;cell.style.gridRow=r+1;cell.textContent=item.v;
+   if(item.ties){let badge=document.createElement('span');badge.className='tiecount';badge.textContent=item.ties;cell.appendChild(badge)}
+   el.appendChild(cell);
+  }));
+ }else{
+  let vals=type==='bead'?data:data.filter(x=>x!=='T');
+  if(type==='eye'||type==='small'||type==='roach'){
+   // Visualization only: compare adjacent non-tie outcomes; not the casino-derived road formula.
+   vals=vals.map((v,i)=>i===0?v:(v===vals[i-1]?'B':'P'));
+  }
+  vals.forEach((v,i)=>{
+   let c=document.createElement('div');c.className='cell '+v;
+   c.style.gridRow=(i%6)+1;c.style.gridColumn=Math.floor(i/6)+1;
+   c.textContent=type==='bead'?v:(v==='B'?'●':'●');el.appendChild(c);
+  });
+ }
+ const notes={
+ big:'Big Road: cùng cửa đi xuống; hết chỗ thì đi sang phải; đổi cửa bắt đầu cột mới. Tie được gắn số lên bead gần nhất.',
+ bead:'Bead Plate: hiển thị từng kết quả theo đúng thứ tự nhập, mỗi cột tối đa 6 kết quả.',
+ eye:'Minh họa màu theo kết quả liền trước; chưa áp dụng công thức Big Eye Boy chuẩn.',
+ small:'Minh họa chuỗi kết quả; chưa áp dụng công thức Small Road chuẩn.',
+ roach:'Minh họa chuỗi kết quả; chưa áp dụng công thức Cockroach Road chuẩn.'
+ };
+ document.getElementById('roadNote').textContent=notes[type];
+}
+document.querySelectorAll('.tab').forEach(btn=>btn.onclick=()=>showView(btn.dataset.view));
+document.querySelectorAll('.roadtab').forEach(btn=>btn.onclick=()=>{document.querySelectorAll('.roadtab').forEach(x=>x.classList.remove('active'));btn.classList.add('active');drawRoad(btn.dataset.road)});
+
+function loadHistoryEditor(){
+ const box=document.getElementById('historyEditor');if(!box)return;
+ box.value=cur().data.join(' ');
+ document.getElementById('editorInfo').textContent=`Phiên hiện tại có ${cur().data.length} ván. Lưu sẽ thay thế toàn bộ lịch sử của phiên đang chọn.`;
+}
+function saveEditedHistory(){
+ const raw=document.getElementById('historyEditor').value.trim();
+ const tokens=raw?raw.toUpperCase().split(/[^A-Z]+/).filter(Boolean):[];
+ if(tokens.some(x=>!['B','P','T'].includes(x))){alert('Chỉ chấp nhận các token B, P, T. Ví dụ: B P P T B.');return;}
+ if(!confirm(`Thay thế lịch sử hiện tại bằng ${tokens.length} kết quả?`))return;
+ const old=cur().data.slice();cur().data=tokens;
+ if(!save()){cur().data=old;return;}
+ render();alert('Đã cập nhật lịch sử phiên.');
+}
+function removeRound(){
+ const field=document.getElementById('roundToRemove'),n=Number(field.value);
+ if(!Number.isInteger(n)||n<1||n>cur().data.length){alert('Nhập số ván hợp lệ trong khoảng 1 đến '+cur().data.length+'.');return;}
+ const old=cur().data.slice(),removed=cur().data.splice(n-1,1)[0];
+ if(!confirm(`Xóa ván số ${n} (${removed})?`)){cur().data=old;return;}
+ if(!save()){cur().data=old;return;}
+ field.value='';render();alert('Đã xóa ván '+n+'.');
+}
+
+function addBulk(){let raw=document.getElementById('bulkInput').value.toUpperCase().trim();let tokens=raw.split(/[^A-Z]+/).filter(Boolean);if(!tokens.length||tokens.some(x=>!['B','P','T'].includes(x))){alert('Chuỗi chỉ được gồm các token B, P, T. Ví dụ: B P P T B');return}if(!confirm('Thêm '+tokens.length+' kết quả vào phiên hiện tại?'))return;cur().data.push(...tokens);document.getElementById('bulkInput').value='';save();render()}
+function renameSession(){let name=prompt('Tên mới cho phiên:',cur().name);if(name&&name.trim()){cur().name=name.trim();save();render()}}
+function deleteSession(){let ids=Object.keys(db.sessions);if(ids.length<2){alert('Cần giữ lại ít nhất một phiên.');return}if(!confirm('Xóa phiên '+cur().name+' và toàn bộ dữ liệu của phiên này?'))return;delete db.sessions[db.active];db.active=Object.keys(db.sessions)[0];save();render()}
+function newSession(){let name=document.getElementById('newSessionName').value.trim();if(!name)name='Phiên '+(Object.keys(db.sessions).length+1);let id='s'+Date.now();db.sessions[id]={name,type:'baccarat',data:[],lhData:[]};db.active=id;document.getElementById('newSessionName').value='';save();render()}
+function renderSessions(){renderTableRanking();document.getElementById('sessionList').innerHTML=Object.entries(db.sessions).map(([id,s])=>`<button class="sessionitem" onclick="switchSession('${id}')">${id===db.active?'✓ ':''}${escapeHtml(s.name)} · ${s.type==='longhu'?'Long Hổ':'Baccarat'}</button>`).join('');renderAllTables()}
+function addManagedTable(){
+ const name=document.getElementById('newTableName').value.trim();if(!name){alert('Nhập mã hoặc tên bàn trước.');return;}
+ const type=document.getElementById('newTableType').value;
+ if(Object.values(db.sessions).some(x=>x.name.toLowerCase()===name.toLowerCase())){alert('Tên bàn này đã có trong danh sách.');return;}
+ const id='table_'+Date.now();db.sessions[id]={name,type,data:[],lhData:[]};db.active=id;
+ document.getElementById('newTableName').value='';save();render();showView('alltables');
+}
+function renderAllTables(){
+ const list=document.getElementById('allTableList');if(!list)return;
+ const entries=Object.entries(db.sessions);document.getElementById('tableCount').textContent=entries.length+' bàn';
+ list.innerHTML=entries.map(([id,t])=>{const snap=t.snapshot?`<small style="display:block;color:#c7b7e9">Ảnh tham chiếu: B ${t.snapshot.B} · P ${t.snapshot.P} · Hòa ${t.snapshot.T}</small>`:'';return `<div class="sessionitem" style="display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap"><span><b>${escapeHtml(t.name)}</b><small style="display:block;color:#999">${t.type==='longhu'?'🐉 Long Hổ':'♠ Baccarat'} · ${(t.type==='longhu'?(t.lhData||[]).length:(t.data||[]).length)} kết quả đã nhập</small>${snap}</span><button class="btn primary" onclick="openManagedTable('${id}')">Phân tích</button></div>`}).join('');
+}
+function openManagedTable(id){switchSession(id);showView(db.sessions[id].type==='longhu'?'longhu':'dashboard')}
+function showView(id){document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x.dataset.view===id));document.querySelectorAll('.view').forEach(x=>x.classList.toggle('hidden',x.id!==id))}
+
+function switchSession(id){db.active=id;save();render()}
+function escapeHtml(s){return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+document.getElementById('imageInput').onchange=e=>{let f=e.target.files[0];if(!f)return;let im=document.getElementById('preview');im.src=URL.createObjectURL(f);im.style.display='block';document.getElementById('ocrStatus').textContent='Đã tải ảnh. Bấm Quét ảnh bằng OCR để nhận diện.'}
+document.getElementById('ocrBtn').onclick=async()=>{let f=document.getElementById('imageInput').files[0];if(!f){alert('Vui lòng chọn ảnh trước.');return}if(!window.Tesseract){alert('Không tải được thư viện OCR. Kiểm tra kết nối mạng rồi thử lại.');return}let status=document.getElementById('ocrStatus');status.textContent='Đang nhận diện ảnh...';try{let r=await Tesseract.recognize(f,'eng',{logger:m=>{if(m.status==='recognizing text')status.textContent='Đang nhận diện: '+Math.round(m.progress*100)+'%'}});document.getElementById('ocrOutput').value=r.data.text;document.getElementById('ocrCount').textContent=r.data.text.length+' ký tự';status.textContent='Đã quét xong. Hãy kiểm tra nội dung OCR trước khi nhập.';parseOCR()}catch(err){status.textContent='Không thể nhận diện ảnh. Hãy thử ảnh rõ hơn.'}}
+function parseOCR(){let raw=document.getElementById('ocrOutput').value.toUpperCase();parsed=raw.split(/[^A-Z]+/).filter(x=>['B','P','T'].includes(x));document.getElementById('ocrCount').textContent=parsed.length+' token B/P/T';document.getElementById('parsed').innerHTML=parsed.map(x=>`<span class="chip ${x}">${x}</span>`).join('')||'<span class="notice">Không tìm thấy token B/P/T độc lập. Hãy chỉnh nội dung OCR thủ công.</span>'}
+function applyOCR(){if(!parsed.length){alert('Chưa có kết quả B/P/T để thêm.');return}if(!confirm('Thêm '+parsed.length+' kết quả OCR vào cuối phiên? Hãy chắc chắn thứ tự đã đúng.'))return;cur().data.push(...parsed);save();render();alert('Đã thêm '+parsed.length+' kết quả.')}
+function download(name,content,type){let a=document.createElement('a'),url=URL.createObjectURL(new Blob([content],{type}));a.href=url;a.download=name;a.click();URL.revokeObjectURL(url)}
+function exportJSON(){download('baccarat-backup.json',JSON.stringify(db,null,2),'application/json')}
+function exportCSV(){let rows=['session,round,result'];Object.values(db.sessions).forEach(s=>s.data.forEach((v,i)=>rows.push('"'+s.name.replace(/"/g,'""')+'",'+(i+1)+','+v)));download('baccarat-history.csv','\\uFEFF'+rows.join('\\n'),'text/csv;charset=utf-8')}
+document.getElementById('importFile').onchange=async e=>{let f=e.target.files[0];if(!f)return;try{let x=JSON.parse(await f.text());if(!x||typeof x.sessions!=='object'||!x.sessions||!x.sessions[x.active])throw 0;for(const [id,ss] of Object.entries(x.sessions)){if(!ss||typeof ss.name!=='string')throw 0;ss.type=ss.type==='longhu'?'longhu':'baccarat';if(!Array.isArray(ss.data))ss.data=[];if(ss.data.some(v=>!['B','P','T'].includes(v)))throw 0;if(!Array.isArray(ss.lhData))ss.lhData=[];if(ss.lhData.some(v=>!['L','H','T'].includes(v)))throw 0;}const previous=db;db=x;if(!save()){db=previous;throw 0;}render();alert('Đã nhập dữ liệu sao lưu hợp lệ.')}catch(err){alert('Tệp JSON không hợp lệ hoặc có dữ liệu ngoài B/P/T. Dữ liệu hiện tại được giữ nguyên.')}e.target.value=''}
+document.addEventListener('keydown',e=>{if(['INPUT','TEXTAREA'].includes(document.activeElement.tagName))return;let k=e.key.toUpperCase();if(k==='B'||k==='P'||k==='T')add(k);if(e.key==='Backspace'){e.preventDefault();undo()}});
+window.addEventListener('storage',()=>{db=load();render()});
+render();
+</script>
+
+<div id="quickBubble" aria-label="Mở phân tích nhanh" title="Phân tích nhanh">♠</div>
+<div id="quickPanel" class="quick-panel" aria-live="polite">
+  <div class="quick-head"><strong>BACCARAT AI • NHANH</strong><button type="button" id="quickClose">×</button></div>
+  <div class="quick-stats">
+    <div><small>Banker</small><b id="quickB">0</b></div>
+    <div><small>Player</small><b id="quickP">0</b></div>
+    <div><small>Tie</small><b id="quickT">0</b></div>
+  </div>
+  <p id="quickSummary">Chưa có dữ liệu trong bàn đang chọn.</p>
+  <button type="button" id="quickOpenApp">Mở bảng phân tích</button>
+  <button type="button" id="enableWebNotifications">Bật thông báo</button>
+  <p class="quick-note">Thông báo ngoài web cần cài ứng dụng lên Màn hình chính và cấp quyền. Thông báo từ xa còn cần máy chủ Push.</p>
+</div>
+
+
+<script id="quickBubbleScript">
+(()=>{
+ const bubble=document.getElementById('quickBubble'),panel=document.getElementById('quickPanel');
+ if(!bubble||!panel)return;
+ const close=()=>panel.classList.remove('open');
+ bubble.addEventListener('click',()=>panel.classList.toggle('open'));
+ document.getElementById('quickClose').addEventListener('click',close);
+ document.getElementById('quickOpenApp').addEventListener('click',()=>{
+   close(); const target=document.querySelector('.view:not(.hidden)');
+   if(target){target.scrollIntoView({behavior:'smooth',block:'start'});}
+ });
+ // Drag bubble without accidentally treating a drag as a tap.
+ let sx=0,sy=0,ox=0,oy=0,dragged=false;
+ bubble.addEventListener('pointerdown',e=>{
+   sx=e.clientX;sy=e.clientY;const r=bubble.getBoundingClientRect();ox=r.left;oy=r.top;
+   dragged=false;bubble.setPointerCapture(e.pointerId);
+ });
+ bubble.addEventListener('pointermove',e=>{
+   if(!bubble.hasPointerCapture(e.pointerId))return;
+   const dx=e.clientX-sx,dy=e.clientY-sy;
+   if(Math.abs(dx)+Math.abs(dy)>7)dragged=true;
+   if(dragged){
+     bubble.style.left=Math.max(4,Math.min(innerWidth-58,ox+dx))+'px';
+     bubble.style.top=Math.max(4,Math.min(innerHeight-58,oy+dy))+'px';
+     bubble.style.right='auto';bubble.style.bottom='auto';
+   }
+ });
+ bubble.addEventListener('pointerup',()=>{
+   if(dragged){bubble.dataset.dragged='1';setTimeout(()=>delete bubble.dataset.dragged,0);}
+ });
+ bubble.addEventListener('click',e=>{if(bubble.dataset.dragged){e.stopImmediatePropagation();}},true);
+ function updateQuick(){
+   try{
+     const d=typeof cur==='function'?cur().data:[];
+     const b=d.filter(x=>x==='B').length,p=d.filter(x=>x==='P').length,t=d.filter(x=>x==='T').length,n=b+p+t;
+     document.getElementById('quickB').textContent=b;
+     document.getElementById('quickP').textContent=p;
+     document.getElementById('quickT').textContent=t;
+     document.getElementById('quickSummary').textContent=n?`Bàn đang chọn có ${n} kết quả. Banker ${((b/n)*100).toFixed(1)}%, Player ${((p/n)*100).toFixed(1)}%, Tie ${((t/n)*100).toFixed(1)}%. Đây là thống kê lịch sử, không phải xác suất ván kế tiếp.`:'Chưa có dữ liệu trong bàn đang chọn.';
+   }catch(_){}
+ }
+ window.addEventListener('load',updateQuick);
+ const oldRender=window.render;
+ if(typeof oldRender==='function'){
+   window.render=function(){const result=oldRender.apply(this,arguments);updateQuick();return result;};
+ }
+ document.getElementById('enableWebNotifications').addEventListener('click',async()=>{
+   if(!('Notification' in window)){alert('Trình duyệt này không hỗ trợ thông báo web.');return;}
+   if(!('serviceWorker' in navigator)){alert('Trình duyệt chưa hỗ trợ Service Worker.');return;}
+   try{
+     const permission=await Notification.requestPermission();
+     if(permission!=='granted'){alert('Bạn chưa cấp quyền thông báo.');return;}
+     const reg=await navigator.serviceWorker.register('./sw.js');
+     await reg.showNotification('BACCARAT AI PRO đã bật thông báo',{
+       body:'Thông báo thử nghiệm trên thiết bị này.',
+       icon:'./icon-192.png',
+       badge:'./icon-192.png'
+     });
+     alert('Đã gửi thông báo thử nghiệm. Thông báo từ xa khi không mở web cần cấu hình máy chủ Push.');
+   }catch(err){alert('Không bật được thông báo: '+err.message);}
+ });
+ if('serviceWorker' in navigator && location.protocol==='https:'){
+   navigator.serviceWorker.register('./sw.js').catch(()=>{});
+ }
+})();
+</script>
+
+</body></html>
