@@ -204,12 +204,12 @@ function tenTokens(raw){return raw.toUpperCase().trim().split(/[^A-Z]+/).filter(
 function loadTen(){
  const raw=document.getElementById('tenInput').value,tokens=tenTokens(raw),box=document.getElementById('tenResult');
  if(tokens.length!==10||tokens.some(x=>!['B','P','T'].includes(x))){box.innerHTML='<strong>Cần đúng 10 kết quả.</strong><p>Chỉ dùng B, P, T. Ví dụ: B P B B T P B P B B</p>';return}
- window.tenWindow=tokens.slice();renderTen();
+ window.tenWindow=tokens.slice();\n const h=cur().data;if(h.length<10||h.slice(-10).join('')!==tokens.join('')){cur().data.push(...tokens);save();render()}\n renderTen();
 }
 function resetTen(){window.tenWindow=[];document.getElementById('tenInput').value='';renderTen()}
 function pushTen(v){
  if(!Array.isArray(window.tenWindow)||window.tenWindow.length!==10){document.getElementById('tenResult').innerHTML='<strong>Hãy nạp đủ 10 kết quả trước.</strong>';return}
- window.tenWindow.push(v);window.tenWindow=window.tenWindow.slice(-10);renderTen();
+ window.tenWindow.push(v);window.tenWindow=window.tenWindow.slice(-10);cur().data.push(v);save();render();renderTen();
 }
 function renderTen(){
  const w=Array.isArray(window.tenWindow)?window.tenWindow:[];
