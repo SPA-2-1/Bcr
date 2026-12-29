@@ -312,13 +312,18 @@ function renderSavedBoards(){
 }
 function archiveLearning(){
  const rows=(db.savedBoards||[]).filter(x=>Array.isArray(x.data));
- const valid=rows.map(x=>x.data.filter(v=>['B','P','T'].includes(v)));
- const seqs=valid.map(a=>a.filter(v=>v!=='T'));
- const total=valid.reduce((n,a)=>n+a.length,0),bp=seqs.reduce((n,a)=>n+a.length,0);
- const patterns=[{name:'Bệt ≥4',test:a=>{let z=0;for(let i=a.length-1;i>=0&&a[i]===a.at(-1);i--)z++;return z>=4}},{name:'1-1',test:a=>['BPBP','PBPB'].includes(a.slice(-4).join(''))},{name:'2-2',test:a=>['BBPP','PPBB'].includes(a.slice(-4).join(''))},{name:'3-3',test:a=>['BBBPPP','PPPBBB'].includes(a.slice(-6).join(''))}];
+ const seqs=rows.map(x=>x.data.filter(v=>v==='B'||v==='P'));
+ const total=rows.reduce((n,x)=>n+x.data.filter(v=>['B','P','T'].includes(v)).length,0);
  const box=document.getElementById('archiveLearning');if(!box)return;
  if(!rows.length){box.textContent='Chưa có bảng lưu. Hãy lưu các bảng sau khi chơi để tạo kho thống kê.';return}
- box.innerHTML='<b>'+rows.length+'</b> bảng · <b>'+total+'</b> kết quả tổng · <b>'+bp+'</b> kết quả B/P<br>'+patterns.map(p=>p.name+': '+seqs.filter(p.test).length+' bảng').join(' · ')+'<br><small>Nhận diện mẫu ở cuối mỗi bảng; chưa phải tỷ lệ thắng hay dự báo.</small>';
+ const stats=[3,4,5,6,7,8].map(k=>{let contexts=0,b=0,p=0;
+  seqs.forEach(a=>{for(let i=0;i+k<a.length;i++){const key=a.slice(i,i+k).join('');if(key.length===k){contexts++;if(a[i+k]==='B')b++;else p++}}});
+  return {k,contexts,b,p};
+ }).filter(x=>x.contexts);
+ const latest=seqs.map(a=>a.slice(-8).join('')).filter(Boolean);
+ box.innerHTML='<b>'+rows.length+'</b> bảng · <b>'+total+'</b> kết quả lưu · <b>'+seqs.reduce((n,a)=>n+a.length,0)+'</b> ván B/P<br>'+
+  (stats.length?stats.map(x=>x.k+' ván: '+x.contexts+' mẫu kế tiếp (B '+x.b+' / P '+x.p+')').join('<br>'):'Chưa đủ chuỗi để tạo mẫu đối chiếu')+
+  '<br><small>Kho mẫu dùng để tìm chuỗi giống nhau trong bảng cũ và đếm kết quả kế tiếp. Chỉ là thống kê lịch sử, không chứng minh xác suất ván sau.</small>';
 }
 function deleteSavedBoard(id){if(!confirm('Xóa bản lưu này?'))return;db.savedBoards=(db.savedBoards||[]).filter(x=>x.id!==id);save();renderSavedBoards();render()}
 
@@ -373,6 +378,16 @@ function f168Derived(data,offset){
  for(let i=offset+1;i<seq.length;i++){const span=Math.max(1,offset);const same=seq[i]===seq[i-1]?'B':'P';out.push(same)}
  const g=[];out.forEach((v,i)=>{const x=Math.floor(i/6),y=i%6;if(!g[x])g[x]=[];g[x][y]=v});return g;
 }
+function archivePatternModel(seq,boards){
+ const history=(boards||[]).filter(x=>Array.isArray(x.data)).map(x=>x.data.filter(v=>v==='B'||v==='P'));
+ const evidence={B:0,P:0,matches:0,span:0};
+ for(let k=Math.min(8,seq.length);k>=3;k--){
+  const key=seq.slice(-k).join('');let b=0,p=0,n=0;
+  history.forEach(h=>{for(let i=0;i+k<h.length;i++){if(h.slice(i,i+k).join('')===key){h[i+k]==='B'?b++:p++;n++}}});
+  if(n>=3){evidence.B=b;evidence.P=p;evidence.matches=n;evidence.span=k;break}
+ }
+ return evidence.matches?{prob:(evidence.B+1)/(evidence.matches+2),matches:evidence.matches,span:evidence.span}:null;
+}
 function f168Predict(data){
  const seq=data.filter(v=>v==='B'||v==='P'),ties=data.filter(v=>v==='T').length,nextNo=data.length+1;
  if(seq.length<10)return '<div style="text-align:center"><b>CẦN ÍT NHẤT 10 KẾT QUẢ B/P</b><p>Đã có '+seq.length+'/10 kết quả quyết định. T được thống kê riêng.</p></div>';
@@ -384,6 +399,8 @@ function f168Predict(data){
   {name:'Mẫu lặp 3–5 ván',predict:s=>{for(let k=Math.min(5,s.length-1);k>=3;k--){const key=s.slice(-k).join(''),c={B:0,P:0};for(let i=0;i+k<s.length;i++)if(s.slice(i,i+k).join('')===key)c[s[i+k]]++;const n=c.B+c.P;if(n>=4)return (c.B+1)/(n+2)}return 0.5}},
   {name:'Nhịp bệt/đổi cửa',predict:s=>{if(s.length<4)return 0.5;let run=1;for(let i=s.length-2;i>=0&&s[i]===s[s.length-1];i--)run++;let same=0,total=0;for(let i=run;i<s.length;i++){if(s[i-run]===s[s.length-run-1]){total++;if(s[i]==='B')same++}}return total>=5?(same+1)/(total+2):0.5}}
  ];
+ const learned=archivePatternModel(seq,db.savedBoards||[]);
+ if(learned)models.push({name:'Đối chiếu kho bảng đã lưu ('+learned.span+' ván)',predict:()=>learned.prob});
  const backtest=models.map(m=>{let correct=0,n=0,brier=0;for(let i=10;i<seq.length;i++){const prob=m.predict(seq.slice(0,i)),actual=seq[i],guess=prob>=0.5?'B':'P';if(guess===actual)correct++;brier+=(prob-(actual==='B'?1:0))**2;n++}return {...m,n,accuracy:n?correct/n:0,brier:n?brier/n:0}});
  backtest.sort((x,y)=>y.accuracy-x.accuracy||x.brier-y.brier);
  const current=backtest[0],raw=current.predict(seq);
