@@ -112,7 +112,31 @@ padding:14px;border-radius:17px;background:#171326;color:#fff;border:1px solid #
 }
 </style>
 
-</head>
+<style id="compact-v2-tie-longhu">
+.f168-t{background:linear-gradient(145deg,#39c6a0,#16866e)!important}
+.f168-cell.T{border-color:#20a87e;color:#138b68}
+.f168-bead.T{background:#18a77b;color:#fff}
+@media(max-width:600px){
+.app{padding:4px 6px 68px!important}.top{margin:0 0 5px!important;gap:5px}
+.logo{width:30px;height:30px;font-size:16px}.brand h1{font-size:11px!important;letter-spacing:.6px}
+.brand small{font-size:7px!important;letter-spacing:.7px}.status{font-size:8px!important;padding:3px 5px!important;max-width:94px}
+.tabs{gap:4px!important;padding-bottom:5px!important}.tab{padding:5px 7px!important;font-size:9px!important;border-radius:8px!important}
+.grid{gap:5px!important}.card{padding:6px!important;border-radius:10px!important}.cardhead{margin:0 0 4px!important}
+.card h2{font-size:10px!important}.sub,.notice{font-size:8px!important;line-height:1.25!important}
+.f168-inputs{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:4px!important}
+.f168-pick{padding:8px 3px!important;font-size:12px!important;border-radius:9px!important;box-shadow:inset 0 -2px #0003!important}
+.f168-pick small{font-size:8px!important;margin-top:2px!important}.f168-tools{gap:4px!important;margin-top:5px!important}
+.f168-tools .btn{padding:5px 6px!important;font-size:9px!important}.f168-road-wrap{padding:2px!important}
+.f168-road{grid-template-rows:repeat(6,16px)!important;grid-auto-columns:16px!important;background-size:16px 16px!important}
+.f168-cell{width:12px!important;height:12px!important;margin:2px!important;font-size:7px!important;border-width:1px!important}
+.f168-bead{width:12px!important;height:12px!important;margin:2px!important;font-size:7px!important}
+.f168-mini{grid-template-rows:repeat(6,11px)!important;grid-auto-columns:11px!important;background-size:11px 11px!important}
+.f168-mini .f168-cell{width:8px!important;height:8px!important;margin:1px!important}
+.compact-pred .f168-prediction>div{padding:6px!important}.compact-pred .f168-prediction>div>div:nth-child(3){font-size:18px!important}
+.footer{padding:4px 6px calc(4px + env(safe-area-inset-bottom))!important;font-size:8px!important}
+#quickBubble{width:40px!important;height:40px!important;font-size:18px!important;right:8px!important;bottom:68px!important}
+}
+</style></head>
 <body>
 <div class="app">
 <header class="top"><div class="brand"><div class="logo">♠</div><div><h1>BACCARAT AI PRO 5.9</h1><small>STATISTICS • ROADMAP • SESSION</small></div></div><div class="status" id="analysisStatus">● SẴN SÀNG • PHÂN TÍCH TỰ ĐỘNG</div></header>
@@ -156,8 +180,8 @@ padding:14px;border-radius:17px;background:#171326;color:#fff;border:1px solid #
 <div class="grid">
 <div class="card span12 compact-pred"><div class="cardhead"><h2>AI • ƯỚC LƯỢNG VÁN TIẾP THEO</h2><span class="sub">Cập nhật sau mỗi lần nhập</span></div><div id="f168Prediction" class="f168-prediction">Nhập kết quả để bắt đầu phân tích.</div></div><div class="card span12 compact-archive"><div class="cardhead"><h2>💾 LƯU BẢNG ĐÃ CHƠI</h2><span class="sub" id="savedBoardCount">0 bảng đã lưu</span></div><div class="btnrow"><button class="btn primary" onclick="savePlayedBoard()">Lưu kết quả bàn hiện tại</button><button class="btn" onclick="renderSavedBoards()">Làm mới danh sách</button></div><div id="savedBoardsList" class="saved-board-list"><small class="sub">Lưu bản chụp lịch sử sau mỗi bàn để dùng làm dữ liệu tham chiếu cho thống kê.</small></div><p class="notice">Bản lưu nằm trên thiết bị/trình duyệt này. Hãy xuất JSON để sao lưu hoặc chuyển sang thiết bị khác.</p></div><div class="card span12"><div class="cardhead"><h2>🎯 BẢNG CẦU BACCARAT • KIỂU F168</h2><span class="sub" id="f168Count">0 ván</span></div>
 <p class="notice">Chọn P hoặc B theo kết quả thực tế vừa xuất hiện. Các bảng cầu và thống kê sẽ cập nhật ngay; dự báo chỉ là ước lượng từ lịch sử đã nhập.</p>
-<div class="f168-inputs"><button class="f168-pick f168-p" onclick="addF168('P')">P · PLAYER<small>Nhập kết quả xanh</small></button><button class="f168-pick f168-b" onclick="addF168('B')">B · BANKER<small>Nhập kết quả đỏ</small></button></div>
-<div class="f168-tools"><button class="btn" onclick="undo()">↶ Hoàn tác</button><button class="btn" onclick="showView('dashboard')">Tổng quan</button><button class="btn danger" onclick="clearF168()">Xóa lịch sử bàn này</button></div>
+<div class="f168-inputs"><button class="f168-pick f168-p" onclick="addF168('P')">P · PLAYER<small>Nhập kết quả xanh</small></button><button class="f168-pick f168-b" onclick="addF168('B')">B · BANKER<small>Nhập kết quả đỏ</small></button><button class="f168-pick f168-t" onclick="addF168('T')">T · TIE<small>Nhập kết quả hòa</small></button></div>
+<div class="f168-tools"><button class="btn" onclick="undo()">↶ Hoàn tác</button><button class="btn" onclick="showView('longhu')">🐉 Mở Long Hổ</button><button class="btn" onclick="showView('dashboard')">Tổng quan</button><button class="btn danger" onclick="clearF168()">Xóa lịch sử bàn này</button></div>
 </div>
 <div class="card span12"><div class="cardhead"><h2>BEAD PLATE • LỊCH SỬ TỪNG VÁN</h2><span class="sub">Cũ → mới</span></div><div class="f168-road-wrap"><div id="f168Bead" class="f168-road"></div></div></div>
 <div class="card span12"><div class="cardhead"><h2>BIG ROAD • BẢNG CẦU CHÍNH</h2><span class="sub">Cùng cửa đi xuống, đổi cửa sang cột mới</span></div><div class="f168-road-wrap"><div id="f168Big" class="f168-road"></div></div></div>
@@ -331,7 +355,7 @@ function f168DrawGrid(id,grid,mini=false){
 }
 function f168DrawBead(data){
  const el=document.getElementById('f168Bead');if(!el)return;el.innerHTML='';
- data.filter(v=>v==='B'||v==='P').forEach((v,i)=>{const d=document.createElement('div');d.className='f168-cell f168-bead '+v;d.style.gridColumn=String(Math.floor(i/6)+1);d.style.gridRow=String(i%6+1);d.textContent=v;el.appendChild(d)});
+ data.filter(v=>v==='B'||v==='P'||v==='T').forEach((v,i)=>{const d=document.createElement('div');d.className='f168-cell f168-bead '+v;d.style.gridColumn=String(Math.floor(i/6)+1);d.style.gridRow=String(i%6+1);d.textContent=v;el.appendChild(d)});
 }
 function f168Derived(data,offset){
  const seq=data.filter(v=>v==='B'||v==='P'),out=[];
@@ -362,7 +386,7 @@ function f168Predict(data){
 }
 function renderF168Board(){
  const data=cur().data.filter(v=>v==='B'||v==='P'),big=f168BuildBig(data);
- document.getElementById('f168Count').textContent=data.length+' ván B/P';
+ const ties=cur().data.filter(v=>v==='T').length;document.getElementById('f168Count').textContent=data.length+' ván B/P · '+ties+' hòa';
  f168DrawBead(data);f168DrawGrid('f168Big',big);
  f168DrawGrid('f168Eye',f168Derived(data,1),true);
  f168DrawGrid('f168Small',f168Derived(data,2),true);
