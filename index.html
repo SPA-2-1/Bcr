@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <meta name="theme-color" content="#090912">
-<title>BACCARAT AI PRO 5.8</title>
+<title>BACCARAT AI PRO 5.9</title>
 <style>
 :root{--bg:#090912;--panel:#121321;--panel2:#191a2c;--line:#292b43;--text:#f4f4fb;--muted:#9698b3;--purple:#9a6cff;--pink:#ec69c7;--blue:#38a9ff;--red:#ff5368;--gold:#f4c45e;--green:#52d6a1}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 80% -10%,#292044 0,transparent 34%),var(--bg);color:var(--text);font:14px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
@@ -68,7 +68,7 @@ padding:14px;border-radius:17px;background:#171326;color:#fff;border:1px solid #
 </head>
 <body>
 <div class="app">
-<header class="top"><div class="brand"><div class="logo">♠</div><div><h1>BACCARAT AI PRO 5.8</h1><small>STATISTICS • ROADMAP • SESSION</small></div></div><div class="status" id="analysisStatus">● SẴN SÀNG • PHÂN TÍCH TỰ ĐỘNG</div></header>
+<header class="top"><div class="brand"><div class="logo">♠</div><div><h1>BACCARAT AI PRO 5.9</h1><small>STATISTICS • ROADMAP • SESSION</small></div></div><div class="status" id="analysisStatus">● SẴN SÀNG • PHÂN TÍCH TỰ ĐỘNG</div></header>
 <nav class="tabs">
 <button class="tab active" data-view="dashboard">Tổng quan</button><button class="tab" data-view="scanner">Scanner</button><button class="tab" data-view="roads">Bảng cầu</button><button class="tab" data-view="sessions">Phiên chơi</button><button class="tab" data-view="longhu">🐉 Long Hổ</button><button class="tab" data-view="alltables">📋 Tất cả bàn</button>
 </nav>
@@ -276,19 +276,29 @@ function f168Derived(data,offset){
  const g=[];out.forEach((v,i)=>{const x=Math.floor(i/6),y=i%6;if(!g[x])g[x]=[];g[x][y]=v});return g;
 }
 function f168Predict(data){
- const seq=data.filter(v=>v==='B'||v==='P'),n=seq.length;
- if(n<10)return '<b>Chưa đủ dữ liệu</b><p>Cần ít nhất 10 kết quả B/P để so khớp mẫu và hiển thị ước lượng.</p>';
- let selected=null;
- for(let k=Math.min(8,n-1);k>=3;k--){
-  const pat=seq.slice(-k).join(''),counts={B:0,P:0};let samples=0;
-  for(let i=0;i+k<seq.length;i++){if(seq.slice(i,i+k).join('')===pat){counts[seq[i+k]]++;samples++}}
-  if(samples>=3){selected={k,counts,samples};break}
+ const seq=data.filter(v=>v==='B'||v==='P'),n=seq.length,nextNo=data.length+1;
+ if(n<10)return '<div style="text-align:center"><b>ĐANG CHỜ ĐỦ 10 KẾT QUẢ</b><p>Đã nhập '+n+'/10 ván B/P. Khi đủ 10 ván, AI sẽ tạo tín hiệu cho ô số 11.</p><div style="font-size:24px;font-weight:900;color:#aaa">Ô #'+nextNo+' · ?</div></div>';
+ const window10=seq.slice(-10),baseWindow=seq.slice(-30),base={B:0,P:0};
+ baseWindow.forEach(v=>base[v]++);
+ let matchCounts={B:0,P:0},matches=0,chosen=0;
+ for(let k=8;k>=3;k--){
+  const pat=window10.slice(-k).join(''),found={B:0,P:0};let count=0;
+  for(let i=0;i+k<seq.length;i++){if(seq.slice(i,i+k).join('')===pat){found[seq[i+k]]++;count++}}
+  if(count>=2){matchCounts=found;matches=count;chosen=k;break}
  }
- const tail=seq.slice(-30),total=tail.length,base={B:tail.filter(x=>x==='B').length,P:tail.filter(x=>x==='P').length};
- const counts=selected?selected.counts:base,den=selected?selected.samples:total;
- const b=den?counts.B/den*100:0,p=den?counts.P/den*100:0,delta=Math.abs(b-p);
- const pick=delta<5?'Chưa có cửa trội':b>p?'B · BANKER':'P · PLAYER';
- return '<div class="f168-auto-signal" style="border:1px solid '+(delta<5?'#777':b>p?'#d92735':'#237bd1')+';border-radius:12px;padding:12px;margin-bottom:12px;text-align:center;background:#171a2a"><small>GỢI Ý THỐNG KÊ CHO VÁN TIẾP THEO</small><div style="font-size:27px;font-weight:900;color:'+(delta<5?'#ddd':b>p?'#ff596d':'#39a9ff')+'">'+(delta<5?'CHƯA RÕ CỬA':b>p?'B · BANKER':'P · PLAYER')+'</div><small>Hệ thống tự cập nhật sau mỗi lần nhập</small></div><div class="f168-pred-grid"><div class="f168-pred-item"><b style="color:#ff596d">'+b.toFixed(1)+'%</b><small>B · BANKER</small></div><div class="f168-pred-item"><b style="color:#39a9ff">'+p.toFixed(1)+'%</b><small>P · PLAYER</small></div></div><p><b>Xu hướng mẫu: '+pick+'</b></p><p>'+(selected?'Khớp '+selected.k+' kết quả cuối với '+selected.samples+' mẫu trước đó.':'Chưa có đủ 3 mẫu trùng; đang hiển thị tần suất 30 ván gần nhất.')+'</p><small style="color:#f0c77a">Đây là tỷ lệ quan sát trong dữ liệu đã nhập, không phải xác suất toán học chắc chắn của ván tới. Baccarat có tính ngẫu nhiên; không có bảo đảm thắng.</small>';
+ const baseN=base.B+base.P,baseB=baseN?(base.B+1)/(baseN+2):0.5;
+ const matchN=matchCounts.B+matchCounts.P,weight=matches>=5?0.65:matches>=2?0.45:0;
+ const matchB=matchN?(matchCounts.B+1)/(matchN+2):baseB;
+ const b=(weight*matchB+(1-weight)*baseB)*100,p=100-b;
+ const delta=Math.abs(b-p),pick=b>=p?'B':'P',label=pick==='B'?'BANKER':'PLAYER';
+ const confidence=delta>=20?'Tín hiệu tương đối rõ':delta>=10?'Tín hiệu nhẹ':'Hai cửa gần cân bằng';
+ return '<div style="text-align:center;border:1px solid '+(pick==='B'?'#d92735':'#237bd1')+';border-radius:13px;padding:14px;margin-bottom:12px;background:#171a2a">'
+ +'<small>AI ĐỀ XUẤT CHO VÁN TIẾP THEO</small><div style="font-size:13px;color:#aab0c5;margin:5px 0">Ô DỰ BÁO SỐ '+nextNo+'</div>'
+ +'<div style="font-size:34px;font-weight:900;color:'+(pick==='B'?'#ff596d':'#39a9ff')+'">'+pick+' · '+label+'</div>'
+ +'<div style="display:flex;justify-content:center;gap:20px;margin-top:8px"><b style="color:#ff596d">B '+b.toFixed(1)+'%</b><b style="color:#39a9ff">P '+p.toFixed(1)+'%</b></div><p style="margin:8px 0 0">'+confidence+'</p></div>'
+ +'<p><b>Cơ sở:</b> '+(chosen?'So khớp '+chosen+' kết quả gần nhất với '+matches+' mẫu đã gặp.':'Chưa tìm được mẫu lặp đủ điều kiện; dùng tần suất 30 ván B/P gần nhất.')+'</p>'
+ +'<p><b>Cách xác nhận:</b> Khi ván '+nextNo+' có kết quả thật, bấm P hoặc B. Kết quả thật sẽ được thêm vào lịch sử và AI tự tính ô tiếp theo. Nếu dự báo sai, nhập kết quả thật, không nhập lại dự báo.</p>'
+ +'<small style="color:#f0c77a">Tỷ lệ là ước lượng thống kê từ lịch sử, không phải xác suất thật đã được kiểm chứng; Baccarat vẫn ngẫu nhiên và không có bảo đảm dự đoán đúng.</small>';
 }
 function renderF168Board(){
  const data=cur().data.filter(v=>v==='B'||v==='P'),big=f168BuildBig(data);
