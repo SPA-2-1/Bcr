@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <meta name="theme-color" content="#090912">
-<title>BACCARAT AI PRO 5.7</title>
+<title>BACCARAT AI PRO 5.8</title>
 <style>
 :root{--bg:#090912;--panel:#121321;--panel2:#191a2c;--line:#292b43;--text:#f4f4fb;--muted:#9698b3;--purple:#9a6cff;--pink:#ec69c7;--blue:#38a9ff;--red:#ff5368;--gold:#f4c45e;--green:#52d6a1}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 80% -10%,#292044 0,transparent 34%),var(--bg);color:var(--text);font:14px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
@@ -68,23 +68,11 @@ padding:14px;border-radius:17px;background:#171326;color:#fff;border:1px solid #
 </head>
 <body>
 <div class="app">
-<header class="top"><div class="brand"><div class="logo">♠</div><div><h1>BACCARAT AI PRO 5.7</h1><small>STATISTICS • ROADMAP • SESSION</small></div></div><div class="status" id="analysisStatus">● SẴN SÀNG • PHÂN TÍCH TỰ ĐỘNG</div></header>
+<header class="top"><div class="brand"><div class="logo">♠</div><div><h1>BACCARAT AI PRO 5.8</h1><small>STATISTICS • ROADMAP • SESSION</small></div></div><div class="status" id="analysisStatus">● SẴN SÀNG • PHÂN TÍCH TỰ ĐỘNG</div></header>
 <nav class="tabs">
-<button class="tab active" data-view="dashboard">Tổng quan</button><button class="tab" data-view="scanner">Scanner</button><button class="tab" data-view="roads">Bảng cầu</button><button class="tab" data-view="f168board">🎯 Bảng F168</button><button class="tab" data-view="sessions">Phiên chơi</button><button class="tab" data-view="longhu">🐉 Long Hổ</button><button class="tab" data-view="alltables">📋 Tất cả bàn</button>
+<button class="tab active" data-view="dashboard">Tổng quan</button><button class="tab" data-view="scanner">Scanner</button><button class="tab" data-view="roads">Bảng cầu</button><button class="tab" data-view="sessions">Phiên chơi</button><button class="tab" data-view="longhu">🐉 Long Hổ</button><button class="tab" data-view="alltables">📋 Tất cả bàn</button>
 </nav>
-<section id="f168board" class="view hidden"><div class="grid">
-<div class="card span12"><div class="cardhead"><h2>🎯 BẢNG CẦU BACCARAT • KIỂU F168</h2><span class="sub" id="f168Count">0 ván</span></div>
-<p class="notice">Chọn P hoặc B theo kết quả thực tế vừa xuất hiện. Các bảng cầu và thống kê sẽ cập nhật ngay; dự báo chỉ là ước lượng từ lịch sử đã nhập.</p>
-<div class="f168-inputs"><button class="f168-pick f168-p" onclick="addF168('P')">P · PLAYER<small>Nhập kết quả xanh</small></button><button class="f168-pick f168-b" onclick="addF168('B')">B · BANKER<small>Nhập kết quả đỏ</small></button></div>
-<div class="f168-tools"><button class="btn" onclick="undo()">↶ Hoàn tác</button><button class="btn" onclick="showView('dashboard')">Tổng quan</button><button class="btn danger" onclick="clearF168()">Xóa lịch sử bàn này</button></div>
-</div>
-<div class="card span12"><div class="cardhead"><h2>BEAD PLATE • LỊCH SỬ TỪNG VÁN</h2><span class="sub">Cũ → mới</span></div><div class="f168-road-wrap"><div id="f168Bead" class="f168-road"></div></div></div>
-<div class="card span12"><div class="cardhead"><h2>BIG ROAD • BẢNG CẦU CHÍNH</h2><span class="sub">Cùng cửa đi xuống, đổi cửa sang cột mới</span></div><div class="f168-road-wrap"><div id="f168Big" class="f168-road"></div></div></div>
-<div class="card span12"><div class="cardhead"><h2>BẢNG CẦU PHỤ</h2><span class="sub">Màu đối chiếu xu hướng, không phải tín hiệu chắc thắng</span></div>
-<div style="display:grid;gap:12px"><div><small class="sub">Big Eye Boy • mô phỏng đối chiếu</small><div class="f168-road-wrap"><div id="f168Eye" class="f168-mini"></div></div></div><div><small class="sub">Small Road • mô phỏng đối chiếu</small><div class="f168-road-wrap"><div id="f168Small" class="f168-mini"></div></div></div><div><small class="sub">Cockroach Road • mô phỏng đối chiếu</small><div class="f168-road-wrap"><div id="f168Roach" class="f168-mini"></div></div></div></div>
-</div>
-<div class="card span12"><div class="cardhead"><h2>AI • ƯỚC LƯỢNG VÁN TIẾP THEO</h2><span class="sub">Cập nhật sau mỗi lần nhập</span></div><div id="f168Prediction" class="f168-prediction">Nhập kết quả để bắt đầu phân tích.</div></div>
-</div></section>
+
 <section id="longhu" class="view hidden"><div class="grid">
 <div class="card span12"><div class="cardhead"><h2>🐉 PHÂN TÍCH LONG HỔ</h2><span class="sub">Dữ liệu riêng, không trộn với Baccarat</span></div>
 <p class="notice">Chọn đúng kết quả sau mỗi ván: Long, Hổ hoặc Hòa. Dữ liệu được lưu riêng trên thiết bị. Tần suất lịch sử chỉ mô tả các ván đã ghi, không dự đoán kết quả tiếp theo.</p>
@@ -118,6 +106,20 @@ padding:14px;border-radius:17px;background:#171326;color:#fff;border:1px solid #
 <p class="notice">Mỗi bàn có lịch sử riêng. Có thể thêm tất cả mã bàn nhìn thấy trên F168; sau đó chọn Phân tích để mở đúng bàn.</p></div>
 </div></section>
 <section id="dashboard" class="view">
+<div class="grid">
+<div class="card span12"><div class="cardhead"><h2>🎯 BẢNG CẦU BACCARAT • KIỂU F168</h2><span class="sub" id="f168Count">0 ván</span></div>
+<p class="notice">Chọn P hoặc B theo kết quả thực tế vừa xuất hiện. Các bảng cầu và thống kê sẽ cập nhật ngay; dự báo chỉ là ước lượng từ lịch sử đã nhập.</p>
+<div class="f168-inputs"><button class="f168-pick f168-p" onclick="addF168('P')">P · PLAYER<small>Nhập kết quả xanh</small></button><button class="f168-pick f168-b" onclick="addF168('B')">B · BANKER<small>Nhập kết quả đỏ</small></button></div>
+<div class="f168-tools"><button class="btn" onclick="undo()">↶ Hoàn tác</button><button class="btn" onclick="showView('dashboard')">Tổng quan</button><button class="btn danger" onclick="clearF168()">Xóa lịch sử bàn này</button></div>
+</div>
+<div class="card span12"><div class="cardhead"><h2>BEAD PLATE • LỊCH SỬ TỪNG VÁN</h2><span class="sub">Cũ → mới</span></div><div class="f168-road-wrap"><div id="f168Bead" class="f168-road"></div></div></div>
+<div class="card span12"><div class="cardhead"><h2>BIG ROAD • BẢNG CẦU CHÍNH</h2><span class="sub">Cùng cửa đi xuống, đổi cửa sang cột mới</span></div><div class="f168-road-wrap"><div id="f168Big" class="f168-road"></div></div></div>
+<div class="card span12"><div class="cardhead"><h2>BẢNG CẦU PHỤ</h2><span class="sub">Màu đối chiếu xu hướng, không phải tín hiệu chắc thắng</span></div>
+<div style="display:grid;gap:12px"><div><small class="sub">Big Eye Boy • mô phỏng đối chiếu</small><div class="f168-road-wrap"><div id="f168Eye" class="f168-mini"></div></div></div><div><small class="sub">Small Road • mô phỏng đối chiếu</small><div class="f168-road-wrap"><div id="f168Small" class="f168-mini"></div></div></div><div><small class="sub">Cockroach Road • mô phỏng đối chiếu</small><div class="f168-road-wrap"><div id="f168Roach" class="f168-mini"></div></div></div></div>
+</div>
+<div class="card span12"><div class="cardhead"><h2>AI • ƯỚC LƯỢNG VÁN TIẾP THEO</h2><span class="sub">Cập nhật sau mỗi lần nhập</span></div><div id="f168Prediction" class="f168-prediction">Nhập kết quả để bắt đầu phân tích.</div></div>
+</div>
+
 <div class="grid">
 <div class="card span12"><div class="cardhead"><h2>THỐNG KÊ PHIÊN HIỆN TẠI</h2><span class="sub" id="sessionName">Phiên mặc định</span></div><div class="stats">
 <div class="stat"><b class="b" id="countB">0</b><span>BANKER</span></div><div class="stat"><b class="p" id="countP">0</b><span>PLAYER</span></div><div class="stat"><b class="t" id="countT">0</b><span>TIE</span></div><div class="stat"><b id="total">0</b><span>TỔNG VÁN</span></div></div>
@@ -248,7 +250,7 @@ function renderTen(){
  html+='<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin:10px 0">'+['B','P','T'].map(k=>'<div style="padding:10px 4px;text-align:center;background:#171a28;border:1px solid #303449;border-radius:10px"><b style="color:'+(k==='B'?'#ff5368':k==='P'?'#38a9ff':'#f4c45e')+'">'+pct(source[k],denom)+'%</b><small style="display:block">'+labels[k]+'</small><small>'+source[k]+'/'+denom+'</small></div>').join('')+'</div><p>Xu hướng thống kê: <b>'+leader+'</b>.</p><p style="color:#f0c77a">Tần suất quá khứ không phải xác suất thật hay bảo đảm dự đoán. Dữ liệu ít có thể không đại diện cho ván kế tiếp.</p>';box.innerHTML=html;
 }
 
-function addF168(v){add(v);showView('f168board')}
+function addF168(v){add(v)}
 function clearF168(){if(confirm('Xóa toàn bộ lịch sử Baccarat của phiên đang chọn?')){cur().data=[];save();render();showView('f168board')}}
 function f168BuildBig(data){
  const grid=[];let last=null,col=-1,row=0;
@@ -286,7 +288,7 @@ function f168Predict(data){
  const counts=selected?selected.counts:base,den=selected?selected.samples:total;
  const b=den?counts.B/den*100:0,p=den?counts.P/den*100:0,delta=Math.abs(b-p);
  const pick=delta<5?'Chưa có cửa trội':b>p?'B · BANKER':'P · PLAYER';
- return '<div class="f168-pred-grid"><div class="f168-pred-item"><b style="color:#ff596d">'+b.toFixed(1)+'%</b><small>B · BANKER</small></div><div class="f168-pred-item"><b style="color:#39a9ff">'+p.toFixed(1)+'%</b><small>P · PLAYER</small></div></div><p><b>Xu hướng mẫu: '+pick+'</b></p><p>'+(selected?'Khớp '+selected.k+' kết quả cuối với '+selected.samples+' mẫu trước đó.':'Chưa có đủ 3 mẫu trùng; đang hiển thị tần suất 30 ván gần nhất.')+'</p><small style="color:#f0c77a">Đây là tỷ lệ quan sát trong dữ liệu đã nhập, không phải xác suất toán học chắc chắn của ván tới. Baccarat có tính ngẫu nhiên; không có bảo đảm thắng.</small>';
+ return '<div class="f168-auto-signal" style="border:1px solid '+(delta<5?'#777':b>p?'#d92735':'#237bd1')+';border-radius:12px;padding:12px;margin-bottom:12px;text-align:center;background:#171a2a"><small>GỢI Ý THỐNG KÊ CHO VÁN TIẾP THEO</small><div style="font-size:27px;font-weight:900;color:'+(delta<5?'#ddd':b>p?'#ff596d':'#39a9ff')+'">'+(delta<5?'CHƯA RÕ CỬA':b>p?'B · BANKER':'P · PLAYER')+'</div><small>Hệ thống tự cập nhật sau mỗi lần nhập</small></div><div class="f168-pred-grid"><div class="f168-pred-item"><b style="color:#ff596d">'+b.toFixed(1)+'%</b><small>B · BANKER</small></div><div class="f168-pred-item"><b style="color:#39a9ff">'+p.toFixed(1)+'%</b><small>P · PLAYER</small></div></div><p><b>Xu hướng mẫu: '+pick+'</b></p><p>'+(selected?'Khớp '+selected.k+' kết quả cuối với '+selected.samples+' mẫu trước đó.':'Chưa có đủ 3 mẫu trùng; đang hiển thị tần suất 30 ván gần nhất.')+'</p><small style="color:#f0c77a">Đây là tỷ lệ quan sát trong dữ liệu đã nhập, không phải xác suất toán học chắc chắn của ván tới. Baccarat có tính ngẫu nhiên; không có bảo đảm thắng.</small>';
 }
 function renderF168Board(){
  const data=cur().data.filter(v=>v==='B'||v==='P'),big=f168BuildBig(data);
