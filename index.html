@@ -136,6 +136,12 @@ padding:14px;border-radius:17px;background:#171326;color:#fff;border:1px solid #
 .footer{padding:4px 6px calc(4px + env(safe-area-inset-bottom))!important;font-size:8px!important}
 #quickBubble{width:40px!important;height:40px!important;font-size:18px!important;right:8px!important;bottom:68px!important}
 }
+
+/* Compact saved-board archive and visible tie markers */
+#savedBoardsList{max-height:112px;overflow-y:auto;overscroll-behavior:contain;padding-right:2px}
+#archiveLearning{max-height:58px;overflow:hidden;line-height:1.35}
+.saved-board-row{min-height:36px}
+.f168-bead.T{background:#18a77b!important;color:#fff!important;border:0!important;font-weight:900}
 </style></head>
 <body>
 <div class="app">
@@ -395,8 +401,10 @@ function archivePatternModel(seq,boards){
 }
 function f168Predict(data){
  const seq=data.filter(v=>v==='B'||v==='P'),ties=data.filter(v=>v==='T').length,nextNo=data.length+1;
- if(seq.length<10)return '<div style="text-align:center"><b>CẦN ÍT NHẤT 10 KẾT QUẢ B/P</b><p>Đã có '+seq.length+'/10 kết quả quyết định. T được thống kê riêng.</p></div>';
+ if(data.length<10)return '<div style="text-align:center"><b>CẦN ĐỦ 10 VÁN</b><p>Đã nhập '+data.length+'/10 ván (B, P hoặc T). Khi đủ 10 ván, hệ thống sẽ thống kê tỷ lệ từng cửa.</p></div>';
  const pct=x=>(x*100).toFixed(1)+'%';
+ const last10=data.slice(-10),recent={B:last10.filter(x=>x==='B').length,P:last10.filter(x=>x==='P').length,T:last10.filter(x=>x==='T').length};
+ const recentStats='<div style="margin:8px 0;padding:8px;border:1px solid #303449;border-radius:10px;background:#101321"><b>THỐNG KÊ 10 VÁN GẦN NHẤT</b><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:7px">'+['B','P','T'].map(k=>'<div style="text-align:center;padding:7px 2px;border-radius:8px;background:#191c2c"><b style="font-size:17px;color:'+(k==='B'?'#ff596d':k==='P'?'#39a9ff':'#39c6a0')+'">'+pct(recent[k]/10)+'</b><small style="display:block">'+k+' · '+recent[k]+'/10</small></div>').join('')+'</div></div>';
  // Candidate models are evaluated walk-forward: each historical prediction only sees earlier results.
  const models=[
   {name:'Tần suất 20 ván',predict:s=>{const w=s.slice(-20),b=w.filter(x=>x==='B').length;return (b+1)/(w.length+2)}},
@@ -419,7 +427,7 @@ function f168Predict(data){
  const validation=current.n>=30?'Đã có '+current.n+' dự đoán kiểm thử cuốn chiếu': 'Chưa đủ dữ liệu kiểm thử (cần tối thiểu 30 dự đoán quá khứ)';
  const score=backtest.map(m=>'<div style="display:flex;justify-content:space-between;gap:8px;padding:5px 0;border-bottom:1px solid #303449"><span>'+m.name+' <small>('+m.n+' mẫu)</small></span><b>'+(m.n?pct(m.accuracy):'—')+'</b></div>').join('');
  return '<div style="text-align:center;border:1px solid #596078;border-radius:12px;padding:10px;background:#171a2a">'
- +'<small>PRO • DỰ BÁO THẬN TRỌNG CHO VÁN KẾ TIẾP</small><div style="font-size:12px;color:#aab0c5;margin:4px">Ô SỐ '+nextNo+'</div>'
+ +recentStats+'<small>PRO • DỰ BÁO THẬN TRỌNG CHO VÁN KẾ TIẾP</small><div style="font-size:12px;color:#aab0c5;margin:4px">Ô SỐ '+nextNo+'</div>'
  +'<div style="font-size:26px;font-weight:900;color:'+(pick==='B'?'#ff596d':'#39a9ff')+'">'+(evidence?pick+' · '+label:'CHƯA CÓ LỢI THẾ RÕ')+'</div>'
  +'<div style="display:flex;justify-content:center;gap:18px;margin-top:5px"><b style="color:#ff596d">B '+b.toFixed(1)+'%</b><b style="color:#39a9ff">P '+p.toFixed(1)+'%</b></div>'
  +'<p>'+validation+'</p></div>'
@@ -429,13 +437,13 @@ function f168Predict(data){
  +'<small style="color:#f0c77a">Xác suất B/P được giữ sát 50/50 vì kết quả Baccarat thường gần độc lập giữa các ván. Bảng kiểm thử chỉ mô tả khả năng khớp quá khứ của mô hình; mẫu nhỏ hoặc kết quả quá khứ không chứng minh lợi thế ở ván sau. Không có bảo đảm dự đoán.</small>';
 }
 function renderF168Board(){
- const data=cur().data.filter(v=>v==='B'||v==='P'),big=f168BuildBig(data);
- const ties=cur().data.filter(v=>v==='T').length;document.getElementById('f168Count').textContent=data.length+' ván B/P · '+ties+' hòa';
- f168DrawBead(data);f168DrawGrid('f168Big',big);
+ const all=cur().data,decisive=all.filter(v=>v==='B'||v==='P'),big=f168BuildBig(decisive);
+ const ties=all.filter(v=>v==='T').length;document.getElementById('f168Count').textContent=all.length+' ván · '+decisive.length+' B/P · '+ties+' hòa';
+ f168DrawBead(all);f168DrawGrid('f168Big',big);
  f168DrawGrid('f168Eye',f168Derived(data,1),true);
  f168DrawGrid('f168Small',f168Derived(data,2),true);
  f168DrawGrid('f168Roach',f168Derived(data,3),true);
- document.getElementById('f168Prediction').innerHTML=f168Predict(data);
+ document.getElementById('f168Prediction').innerHTML=f168Predict(all);
 }
 
 function render(){
