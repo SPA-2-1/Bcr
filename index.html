@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <meta name="theme-color" content="#090912">
-<title>BACCARAT AI PRO 6.0</title>
+<title>BACCARAT AI PRO 6.1</title>
 <style>
 :root{--bg:#090912;--panel:#121321;--panel2:#191a2c;--line:#292b43;--text:#f4f4fb;--muted:#9698b3;--purple:#9a6cff;--pink:#ec69c7;--blue:#38a9ff;--red:#ff5368;--gold:#f4c45e;--green:#52d6a1}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 80% -10%,#292044 0,transparent 34%),var(--bg);color:var(--text);font:14px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
@@ -363,54 +363,37 @@ function f168Derived(data,offset){
  const g=[];out.forEach((v,i)=>{const x=Math.floor(i/6),y=i%6;if(!g[x])g[x]=[];g[x][y]=v});return g;
 }
 function f168Predict(data){
- const seq=data.filter(v=>v==='B'||v==='P'),nextNo=data.length+1;
- const ties=data.filter(v=>v==='T').length;
- if(seq.length<10)return '<div style="text-align:center"><b>ĐANG CHỜ ĐỦ 10 KẾT QUẢ B/P</b><p>Đã nhập '+seq.length+'/10 ván. T sẽ được thống kê riêng.</p></div>';
- // Chỉ dùng chuỗi của bàn hiện tại để tránh trộn các bàn khác nhau và đếm trùng lịch sử lưu.
- const windows=[10,20,30,50].filter(n=>seq.length>=n);
- let weighted=0,totalWeight=0,details=[];
- windows.forEach((n,idx)=>{
-  const s=seq.slice(-n),b=s.filter(x=>x==='B').length;
-  const p=s.length-b,rate=(b+1)/(s.length+2);
-  const w=[0.34,0.28,0.22,0.16][idx]||0.1;
-  weighted+=rate*w;totalWeight+=w;
-  details.push(n+' ván: B '+(b/s.length*100).toFixed(0)+'% / P '+(p/s.length*100).toFixed(0)+'%');
- });
- let recent=totalWeight?weighted/totalWeight:0.5;
- // Tìm các lần xuất hiện trước đó của hậu tố 2–6 ván và đếm kết quả kế tiếp.
- const suffixes=[];
- for(let k=2;k<=Math.min(6,seq.length-1);k++){
-  const key=seq.slice(-k).join(''),counts={B:0,P:0};
-  for(let i=0;i+k<seq.length;i++)if(seq.slice(i,i+k).join('')===key)counts[seq[i+k]]++;
-  const n=counts.B+counts.P;
-  if(n>=2)suffixes.push({k,n,rate:(counts.B+1)/(n+2),counts});
- }
- let pattern=0.5,patternWeight=0,patternLabel='Chưa có mẫu lặp đủ điều kiện';
- if(suffixes.length){
-  suffixes.sort((a,b)=>b.k-a.k);const best=suffixes[0];
-  pattern=best.rate;patternWeight=Math.min(0.30,best.n/(best.n+8)*0.30);
-  patternLabel='Mẫu '+best.k+' ván, khớp '+best.n+' lần (B '+best.counts.B+' / P '+best.counts.P+')';
- }
- // Kiểm tra nhịp bệt/đảo theo kết quả lịch sử sau các chuỗi có độ dài tương tự.
- let run=1;for(let i=seq.length-2;i>=0&&seq[i]===seq.at(-1);i--)run++;
- const transitions={B:0,P:0};
- for(let i=1;i<seq.length;i++)if(i>=run&&seq[i-run]===seq.at(-run-1))transitions[seq[i]]++;
- const tn=transitions.B+transitions.P,runRate=tn?(transitions.B+1)/(tn+2):0.5;
- const runWeight=tn>=5?0.12:tn>=2?0.06:0;
- let raw=(recent*(1-patternWeight-runWeight))+(pattern*patternWeight)+(runRate*runWeight);
- // Co giãn mạnh về 50/50: tần suất lịch sử không phải xác suất độc lập của ván sau.
- let estimate=0.5+(raw-0.5)*0.45;
- estimate=Math.max(0.47,Math.min(0.53,estimate));
- const b=estimate*100,p=100-b,pick=b>=p?'B':'P',label=pick==='B'?'BANKER':'PLAYER';
- const gap=Math.abs(b-p),confidence=gap>=4?'Tín hiệu thống kê nhẹ':gap>=2?'Tín hiệu yếu':'Chưa có lợi thế rõ';
- const tiePct=data.length?ties/data.length*100:0;
- return '<div style="text-align:center;border:1px solid '+(pick==='B'?'#d92735':'#237bd1')+';border-radius:12px;padding:10px;background:#171a2a">'
- +'<small>THAM KHẢO THỐNG KÊ VÁN TIẾP THEO</small><div style="font-size:12px;color:#aab0c5;margin:4px">Ô DỰ BÁO SỐ '+nextNo+'</div>'
- +'<div style="font-size:28px;font-weight:900;color:'+(pick==='B'?'#ff596d':'#39a9ff')+'">'+pick+' · '+label+'</div>'
- +'<div style="display:flex;justify-content:center;gap:18px;margin-top:5px"><b style="color:#ff596d">B '+b.toFixed(1)+'%</b><b style="color:#39a9ff">P '+p.toFixed(1)+'%</b></div><p>'+confidence+'</p></div>'
- +'<p><b>Phân tích:</b> '+details.join(' · ')+'</p><p><b>Đối chiếu cầu:</b> '+patternLabel+'. Chuỗi hiện tại: '+seq.at(-1)+' bệt '+run+' ván.</p>'
- +'<p><b>Hòa (T):</b> '+ties+'/'+data.length+' ('+tiePct.toFixed(1)+'%) trong lịch sử; T được theo dõi riêng.</p>'
- +'<small style="color:#f0c77a">Ước lượng đã được co về mức cân bằng để tránh phóng đại tín hiệu. B/P có thể gần 50/50 ở ván kế tiếp dù một bên xuất hiện nhiều trong quá khứ. Không có phương pháp đọc cầu nào bảo đảm dự đoán đúng.</small>';
+ const seq=data.filter(v=>v==='B'||v==='P'),ties=data.filter(v=>v==='T').length,nextNo=data.length+1;
+ if(seq.length<10)return '<div style="text-align:center"><b>CẦN ÍT NHẤT 10 KẾT QUẢ B/P</b><p>Đã có '+seq.length+'/10 kết quả quyết định. T được thống kê riêng.</p></div>';
+ const pct=x=>(x*100).toFixed(1)+'%';
+ // Candidate models are evaluated walk-forward: each historical prediction only sees earlier results.
+ const models=[
+  {name:'Tần suất 20 ván',predict:s=>{const w=s.slice(-20),b=w.filter(x=>x==='B').length;return (b+1)/(w.length+2)}},
+  {name:'Tần suất 50 ván',predict:s=>{const w=s.slice(-50),b=w.filter(x=>x==='B').length;return (b+1)/(w.length+2)}},
+  {name:'Mẫu lặp 3–5 ván',predict:s=>{for(let k=Math.min(5,s.length-1);k>=3;k--){const key=s.slice(-k).join(''),c={B:0,P:0};for(let i=0;i+k<s.length;i++)if(s.slice(i,i+k).join('')===key)c[s[i+k]]++;const n=c.B+c.P;if(n>=4)return (c.B+1)/(n+2)}return 0.5}},
+  {name:'Nhịp bệt/đổi cửa',predict:s=>{if(s.length<4)return 0.5;let run=1;for(let i=s.length-2;i>=0&&s[i]===s[s.length-1];i--)run++;let same=0,total=0;for(let i=run;i<s.length;i++){if(s[i-run]===s[s.length-run-1]){total++;if(s[i]==='B')same++}}return total>=5?(same+1)/(total+2):0.5}}
+ ];
+ const backtest=models.map(m=>{let correct=0,n=0,brier=0;for(let i=10;i<seq.length;i++){const prob=m.predict(seq.slice(0,i)),actual=seq[i],guess=prob>=0.5?'B':'P';if(guess===actual)correct++;brier+=(prob-(actual==='B'?1:0))**2;n++}return {...m,n,accuracy:n?correct/n:0,brier:n?brier/n:0}});
+ backtest.sort((x,y)=>y.accuracy-x.accuracy||x.brier-y.brier);
+ const current=backtest[0],raw=current.predict(seq);
+ // Require enough out-of-sample observations and performance above 50% before allowing a directional lean.
+ const evidence=current.n>=30&&current.accuracy>0.52;
+ const strength=evidence?Math.min(0.25,(current.accuracy-0.5)*0.8):0;
+ const estimate=0.5+(raw-0.5)*strength*2;
+ const b=Math.max(0.49,Math.min(0.51,estimate))*100,p=100-b;
+ const pick=b>=p?'B':'P',label=pick==='B'?'BANKER':'PLAYER';
+ const tiePct=data.length?ties/data.length:0;
+ const validation=current.n>=30?'Đã có '+current.n+' dự đoán kiểm thử cuốn chiếu': 'Chưa đủ dữ liệu kiểm thử (cần tối thiểu 30 dự đoán quá khứ)';
+ const score=backtest.map(m=>'<div style="display:flex;justify-content:space-between;gap:8px;padding:5px 0;border-bottom:1px solid #303449"><span>'+m.name+' <small>('+m.n+' mẫu)</small></span><b>'+(m.n?pct(m.accuracy):'—')+'</b></div>').join('');
+ return '<div style="text-align:center;border:1px solid #596078;border-radius:12px;padding:10px;background:#171a2a">'
+ +'<small>PRO • DỰ BÁO THẬN TRỌNG CHO VÁN KẾ TIẾP</small><div style="font-size:12px;color:#aab0c5;margin:4px">Ô SỐ '+nextNo+'</div>'
+ +'<div style="font-size:26px;font-weight:900;color:'+(pick==='B'?'#ff596d':'#39a9ff')+'">'+(evidence?pick+' · '+label:'CHƯA CÓ LỢI THẾ RÕ')+'</div>'
+ +'<div style="display:flex;justify-content:center;gap:18px;margin-top:5px"><b style="color:#ff596d">B '+b.toFixed(1)+'%</b><b style="color:#39a9ff">P '+p.toFixed(1)+'%</b></div>'
+ +'<p>'+validation+'</p></div>'
+ +'<p><b>Mô hình đứng đầu trong kiểm thử:</b> '+current.name+' · độ chính xác '+(current.n?pct(current.accuracy):'chưa có')+' · Brier '+(current.n?current.brier.toFixed(3):'—')+'.</p>'
+ +'<p><b>So sánh các mô hình (kiểm thử cuốn chiếu):</b></p>'+score
+ +'<p><b>Tỷ lệ hòa trong phiên:</b> '+ties+'/'+data.length+' ('+pct(tiePct)+'). T không được gộp vào B/P.</p>'
+ +'<small style="color:#f0c77a">Xác suất B/P được giữ sát 50/50 vì kết quả Baccarat thường gần độc lập giữa các ván. Bảng kiểm thử chỉ mô tả khả năng khớp quá khứ của mô hình; mẫu nhỏ hoặc kết quả quá khứ không chứng minh lợi thế ở ván sau. Không có bảo đảm dự đoán.</small>';
 }
 function renderF168Board(){
  const data=cur().data.filter(v=>v==='B'||v==='P'),big=f168BuildBig(data);
