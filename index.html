@@ -413,10 +413,11 @@ function f168Predict(data){
   {name:'Nhịp bệt/đổi cửa',predict:s=>{if(s.length<4)return 0.5;let run=1;for(let i=s.length-2;i>=0&&s[i]===s[s.length-1];i--)run++;let same=0,total=0;for(let i=run;i<s.length;i++){if(s[i-run]===s[s.length-run-1]){total++;if(s[i]==='B')same++}}return total>=5?(same+1)/(total+2):0.5}}
  ];
  const learned=archivePatternModel(seq,db.savedBoards||[]);
- if(learned)models.push({name:'Đối chiếu kho bảng đã lưu ('+learned.span+' ván)',predict:()=>learned.prob});
+ if(learned)models.push({name:'Đối chiếu kho bảng đã lưu (động)',predict:prefix=>{const m=archivePatternModel(prefix,db.savedBoards||[]);return m?m.prob:0.5}});
  const backtest=models.map(m=>{let correct=0,n=0,brier=0;for(let i=10;i<seq.length;i++){const prob=m.predict(seq.slice(0,i)),actual=seq[i],guess=prob>=0.5?'B':'P';if(guess===actual)correct++;brier+=(prob-(actual==='B'?1:0))**2;n++}return {...m,n,accuracy:n?correct/n:0,brier:n?brier/n:0}});
  backtest.sort((x,y)=>y.accuracy-x.accuracy||x.brier-y.brier);
  const current=backtest[0],raw=current.predict(seq);
+ const archiveNote=learned?'Mô hình kho lưu được tính lại riêng cho từng mốc quá khứ khi backtest; khi không đủ mẫu, mô hình trả về 50/50.':'Kho lưu chưa có đủ mẫu đối chiếu nên chưa tham gia dự báo.';
  // Require enough out-of-sample observations and performance above 50% before allowing a directional lean.
  const evidence=current.n>=30&&current.accuracy>0.52;
  const strength=evidence?Math.min(0.25,(current.accuracy-0.5)*0.8):0;
@@ -433,6 +434,7 @@ function f168Predict(data){
  +'<p>'+validation+'</p></div>'
  +'<p><b>Mô hình đứng đầu trong kiểm thử:</b> '+current.name+' · độ chính xác '+(current.n?pct(current.accuracy):'chưa có')+' · Brier '+(current.n?current.brier.toFixed(3):'—')+'.</p>'
  +'<p><b>So sánh các mô hình (kiểm thử cuốn chiếu):</b></p>'+score
+ +'<p><small>'+archiveNote+' Kết quả backtest không bảo đảm mô hình có lợi thế thực tế.</small></p>'
  +'<p><b>Tỷ lệ hòa trong phiên:</b> '+ties+'/'+data.length+' ('+pct(tiePct)+'). T không được gộp vào B/P.</p>'
  +'<small style="color:#f0c77a">Xác suất B/P được giữ sát 50/50 vì kết quả Baccarat thường gần độc lập giữa các ván. Bảng kiểm thử chỉ mô tả khả năng khớp quá khứ của mô hình; mẫu nhỏ hoặc kết quả quá khứ không chứng minh lợi thế ở ván sau. Không có bảo đảm dự đoán.</small>';
 }
