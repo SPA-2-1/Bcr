@@ -178,7 +178,7 @@ padding:14px;border-radius:17px;background:#171326;color:#fff;border:1px solid #
 </div></section>
 <section id="dashboard" class="view">
 <div class="grid">
-<div class="card span12 compact-pred"><div class="cardhead"><h2>AI • ƯỚC LƯỢNG VÁN TIẾP THEO</h2><span class="sub">Cập nhật sau mỗi lần nhập</span></div><div id="f168Prediction" class="f168-prediction">Nhập kết quả để bắt đầu phân tích.</div></div><div class="card span12 compact-archive"><div class="cardhead"><h2>💾 LƯU BẢNG ĐÃ CHƠI</h2><span class="sub" id="savedBoardCount">0 bảng đã lưu</span></div><div class="btnrow"><button class="btn primary" onclick="savePlayedBoard()">Lưu kết quả bàn hiện tại</button><button class="btn" onclick="renderSavedBoards()">Làm mới danh sách</button></div><div id="savedBoardsList" class="saved-board-list"><small class="sub">Lưu bản chụp lịch sử sau mỗi bàn để dùng làm dữ liệu tham chiếu cho thống kê.</small></div><p class="notice">Bản lưu nằm trên thiết bị/trình duyệt này. Hãy xuất JSON để sao lưu hoặc chuyển sang thiết bị khác.</p></div><div class="card span12"><div class="cardhead"><h2>🎯 BẢNG CẦU BACCARAT • KIỂU F168</h2><span class="sub" id="f168Count">0 ván</span></div>
+<div class="card span12 compact-pred"><div class="cardhead"><h2>AI • ƯỚC LƯỢNG VÁN TIẾP THEO</h2><span class="sub">Cập nhật sau mỗi lần nhập</span></div><div id="f168Prediction" class="f168-prediction">Nhập kết quả để bắt đầu phân tích.</div></div><div class="card span12 compact-archive"><div class="cardhead"><h2>💾 LƯU BẢNG ĐÃ CHƠI</h2><span class="sub" id="savedBoardCount">0 bảng đã lưu</span></div><div class="btnrow"><button class="btn primary" onclick="savePlayedBoard()">Lưu kết quả bàn hiện tại</button><button class="btn" onclick="renderSavedBoards()">Làm mới danh sách</button></div><div id="savedBoardsList" class="saved-board-list"><small class="sub">Lưu bản chụp lịch sử sau mỗi bàn để dùng làm dữ liệu tham chiếu cho thống kê.</small></div><div class="insight" style="margin-top:9px"><strong>🧠 KHO HỌC TỪ CÁC BẢNG ĐÃ LƯU</strong><div id="archiveLearning" class="notice" style="margin-top:7px">Chưa có dữ liệu lưu để tổng hợp.</div></div><p class="notice">Bản lưu nằm trên thiết bị/trình duyệt này. Hãy xuất JSON để sao lưu hoặc chuyển thiết bị.</p></div><div class="card span12"><div class="cardhead"><h2>🎯 BẢNG CẦU BACCARAT • KIỂU F168</h2><span class="sub" id="f168Count">0 ván</span></div>
 <p class="notice">Chọn P hoặc B theo kết quả thực tế vừa xuất hiện. Các bảng cầu và thống kê sẽ cập nhật ngay; dự báo chỉ là ước lượng từ lịch sử đã nhập.</p>
 <div class="f168-inputs"><button class="f168-pick f168-p" onclick="addF168('P')">P · PLAYER<small>Nhập kết quả xanh</small></button><button class="f168-pick f168-b" onclick="addF168('B')">B · BANKER<small>Nhập kết quả đỏ</small></button><button class="f168-pick f168-t" onclick="addF168('T')">T · TIE<small>Nhập kết quả hòa</small></button></div>
 <div class="f168-tools"><button class="btn" onclick="undo()">↶ Hoàn tác</button><button class="btn" onclick="showView('longhu')">🐉 Mở Long Hổ</button><button class="btn" onclick="showView('dashboard')">Tổng quan</button><button class="btn danger" onclick="clearF168()">Xóa lịch sử bàn này</button></div>
@@ -308,6 +308,17 @@ function renderSavedBoards(){
  const rows=Array.isArray(db.savedBoards)?db.savedBoards:[];
  count.textContent=rows.length+' bảng đã lưu';
  list.innerHTML=rows.length?rows.slice().reverse().map(x=>'<div class="saved-board-row"><span><b>'+escapeHtml(x.name||'Bảng đã lưu')+'</b><small>'+new Date(x.createdAt).toLocaleString('vi-VN')+' · '+(x.data||[]).length+' kết quả</small></span><button class="btn danger" onclick="deleteSavedBoard(\''+x.id+'\')">Xóa</button></div>').join(''):'<small class="sub">Chưa có bảng nào được lưu.</small>';
+ archiveLearning();
+}
+function archiveLearning(){
+ const rows=(db.savedBoards||[]).filter(x=>Array.isArray(x.data));
+ const valid=rows.map(x=>x.data.filter(v=>['B','P','T'].includes(v)));
+ const seqs=valid.map(a=>a.filter(v=>v!=='T'));
+ const total=valid.reduce((n,a)=>n+a.length,0),bp=seqs.reduce((n,a)=>n+a.length,0);
+ const patterns=[{name:'Bệt ≥4',test:a=>{let z=0;for(let i=a.length-1;i>=0&&a[i]===a.at(-1);i--)z++;return z>=4}},{name:'1-1',test:a=>['BPBP','PBPB'].includes(a.slice(-4).join(''))},{name:'2-2',test:a=>['BBPP','PPBB'].includes(a.slice(-4).join(''))},{name:'3-3',test:a=>['BBBPPP','PPPBBB'].includes(a.slice(-6).join(''))}];
+ const box=document.getElementById('archiveLearning');if(!box)return;
+ if(!rows.length){box.textContent='Chưa có bảng lưu. Hãy lưu các bảng sau khi chơi để tạo kho thống kê.';return}
+ box.innerHTML='<b>'+rows.length+'</b> bảng · <b>'+total+'</b> kết quả tổng · <b>'+bp+'</b> kết quả B/P<br>'+patterns.map(p=>p.name+': '+seqs.filter(p.test).length+' bảng').join(' · ')+'<br><small>Nhận diện mẫu ở cuối mỗi bảng; chưa phải tỷ lệ thắng hay dự báo.</small>';
 }
 function deleteSavedBoard(id){if(!confirm('Xóa bản lưu này?'))return;db.savedBoards=(db.savedBoards||[]).filter(x=>x.id!==id);save();renderSavedBoards();render()}
 
