@@ -364,25 +364,53 @@ function f168Derived(data,offset){
 }
 function f168Predict(data){
  const seq=data.filter(v=>v==='B'||v==='P'),nextNo=data.length+1;
- if(seq.length<10)return '<div style="text-align:center"><b>ĐANG CHỜ ĐỦ 10 KẾT QUẢ</b><p>Đã nhập '+seq.length+'/10 ván B/P. Khi đủ 10 ván, AI sẽ phân tích ô số '+nextNo+'.</p></div>';
- const pattern=seq.slice(-10),archives=(db.savedBoards||[]).map(x=>(x.data||[]).filter(v=>v==='B'||v==='P')).filter(x=>x.length>10);
- const pools=[seq,...archives],base={B:0,P:0};pools.forEach(a=>a.slice(-100).forEach(v=>base[v]++));
- let found={B:0,P:0},matches=0,chosen=0;
- for(let k=8;k>=3;k--){
-  const pat=pattern.slice(-k).join(''),candidate={B:0,P:0};let total=0;
-  pools.forEach(a=>{for(let i=0;i+k<a.length;i++){if(a.slice(i,i+k).join('')===pat){candidate[a[i+k]]++;total++}}});
-  if(total>=2){found=candidate;matches=total;chosen=k;break}
+ const ties=data.filter(v=>v==='T').length;
+ if(seq.length<10)return '<div style="text-align:center"><b>ĐANG CHỜ ĐỦ 10 KẾT QUẢ B/P</b><p>Đã nhập '+seq.length+'/10 ván. T sẽ được thống kê riêng.</p></div>';
+ // Chỉ dùng chuỗi của bàn hiện tại để tránh trộn các bàn khác nhau và đếm trùng lịch sử lưu.
+ const windows=[10,20,30,50].filter(n=>seq.length>=n);
+ let weighted=0,totalWeight=0,details=[];
+ windows.forEach((n,idx)=>{
+  const s=seq.slice(-n),b=s.filter(x=>x==='B').length;
+  const p=s.length-b,rate=(b+1)/(s.length+2);
+  const w=[0.34,0.28,0.22,0.16][idx]||0.1;
+  weighted+=rate*w;totalWeight+=w;
+  details.push(n+' ván: B '+(b/s.length*100).toFixed(0)+'% / P '+(p/s.length*100).toFixed(0)+'%');
+ });
+ let recent=totalWeight?weighted/totalWeight:0.5;
+ // Tìm các lần xuất hiện trước đó của hậu tố 2–6 ván và đếm kết quả kế tiếp.
+ const suffixes=[];
+ for(let k=2;k<=Math.min(6,seq.length-1);k++){
+  const key=seq.slice(-k).join(''),counts={B:0,P:0};
+  for(let i=0;i+k<seq.length;i++)if(seq.slice(i,i+k).join('')===key)counts[seq[i+k]]++;
+  const n=counts.B+counts.P;
+  if(n>=2)suffixes.push({k,n,rate:(counts.B+1)/(n+2),counts});
  }
- const bn=base.B+base.P,baseB=bn?(base.B+1)/(bn+2):0.5,fn=found.B+found.P;
- const weight=matches>=5?0.6:matches>=2?0.4:0,matchB=fn?(found.B+1)/(fn+2):baseB;
- const b=(weight*matchB+(1-weight)*baseB)*100,p=100-b,pick=b>=p?'B':'P',label=pick==='B'?'BANKER':'PLAYER';
- const delta=Math.abs(b-p),confidence=delta>=20?'Chênh lệch thống kê rõ hơn':delta>=10?'Tín hiệu tham khảo':'Hai cửa gần cân bằng';
+ let pattern=0.5,patternWeight=0,patternLabel='Chưa có mẫu lặp đủ điều kiện';
+ if(suffixes.length){
+  suffixes.sort((a,b)=>b.k-a.k);const best=suffixes[0];
+  pattern=best.rate;patternWeight=Math.min(0.30,best.n/(best.n+8)*0.30);
+  patternLabel='Mẫu '+best.k+' ván, khớp '+best.n+' lần (B '+best.counts.B+' / P '+best.counts.P+')';
+ }
+ // Kiểm tra nhịp bệt/đảo theo kết quả lịch sử sau các chuỗi có độ dài tương tự.
+ let run=1;for(let i=seq.length-2;i>=0&&seq[i]===seq.at(-1);i--)run++;
+ const transitions={B:0,P:0};
+ for(let i=1;i<seq.length;i++)if(i>=run&&seq[i-run]===seq.at(-run-1))transitions[seq[i]]++;
+ const tn=transitions.B+transitions.P,runRate=tn?(transitions.B+1)/(tn+2):0.5;
+ const runWeight=tn>=5?0.12:tn>=2?0.06:0;
+ let raw=(recent*(1-patternWeight-runWeight))+(pattern*patternWeight)+(runRate*runWeight);
+ // Co giãn mạnh về 50/50: tần suất lịch sử không phải xác suất độc lập của ván sau.
+ let estimate=0.5+(raw-0.5)*0.45;
+ estimate=Math.max(0.47,Math.min(0.53,estimate));
+ const b=estimate*100,p=100-b,pick=b>=p?'B':'P',label=pick==='B'?'BANKER':'PLAYER';
+ const gap=Math.abs(b-p),confidence=gap>=4?'Tín hiệu thống kê nhẹ':gap>=2?'Tín hiệu yếu':'Chưa có lợi thế rõ';
+ const tiePct=data.length?ties/data.length*100:0;
  return '<div style="text-align:center;border:1px solid '+(pick==='B'?'#d92735':'#237bd1')+';border-radius:12px;padding:10px;background:#171a2a">'
- +'<small>AI ĐỀ XUẤT CHO VÁN TIẾP THEO</small><div style="font-size:12px;color:#aab0c5;margin:4px">Ô DỰ BÁO SỐ '+nextNo+'</div>'
+ +'<small>THAM KHẢO THỐNG KÊ VÁN TIẾP THEO</small><div style="font-size:12px;color:#aab0c5;margin:4px">Ô DỰ BÁO SỐ '+nextNo+'</div>'
  +'<div style="font-size:28px;font-weight:900;color:'+(pick==='B'?'#ff596d':'#39a9ff')+'">'+pick+' · '+label+'</div>'
  +'<div style="display:flex;justify-content:center;gap:18px;margin-top:5px"><b style="color:#ff596d">B '+b.toFixed(1)+'%</b><b style="color:#39a9ff">P '+p.toFixed(1)+'%</b></div><p>'+confidence+'</p></div>'
- +'<p><b>Dữ liệu:</b> '+(chosen?'Mẫu '+chosen+' ván khớp '+matches+' lần. ':'Không đủ mẫu lặp; ')+'Đối chiếu lịch sử bàn hiện tại và '+archives.length+' bảng đã lưu.</p>'
- +'<small style="color:#f0c77a">Tỷ lệ mô tả dữ liệu quá khứ, không phải xác suất đã hiệu chuẩn. Lưu nhiều bảng không bảo đảm dự đoán chính xác hơn; mỗi ván vẫn có tính ngẫu nhiên.</small>';
+ +'<p><b>Phân tích:</b> '+details.join(' · ')+'</p><p><b>Đối chiếu cầu:</b> '+patternLabel+'. Chuỗi hiện tại: '+seq.at(-1)+' bệt '+run+' ván.</p>'
+ +'<p><b>Hòa (T):</b> '+ties+'/'+data.length+' ('+tiePct.toFixed(1)+'%) trong lịch sử; T được theo dõi riêng.</p>'
+ +'<small style="color:#f0c77a">Ước lượng đã được co về mức cân bằng để tránh phóng đại tín hiệu. B/P có thể gần 50/50 ở ván kế tiếp dù một bên xuất hiện nhiều trong quá khứ. Không có phương pháp đọc cầu nào bảo đảm dự đoán đúng.</small>';
 }
 function renderF168Board(){
  const data=cur().data.filter(v=>v==='B'||v==='P'),big=f168BuildBig(data);
